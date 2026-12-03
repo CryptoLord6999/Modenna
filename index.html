@@ -3916,6 +3916,7 @@ function standaloneRuntime(){
   window.addEventListener('pointercancel',end);
   document.addEventListener('click',function(e){
     if(!e.target||!e.target.closest)return;
+    if(vp.getAttribute('data-draft')==='1'&&e.target.closest('[data-book],[data-vcard],a[href]')){e.preventDefault();alert('Черновик: внешние действия доступны после приёмки.');return;}
     var g=e.target.closest('[data-go]');
     if(g){var t=g.getAttribute('data-go');
       for(var j=0;j<screens.length;j++){if(screens[j].getAttribute('data-scr')===t){go(j);return;}}
@@ -3960,8 +3961,8 @@ function standalone(d){
    +STAND_TRANS_CSS
    +'</style></head><body>'
    +(d.draft036?'<div role="status" style="position:fixed;z-index:9999;top:0;left:0;right:0;text-align:center;padding:5px;background:#a65c00;color:white;font:700 12px system-ui;pointer-events:none">ЧЕРНОВИК · НЕ ДЛЯ ВЫПУСКА</div>':'')
-   +'<div class="wrap"><div class="vp" data-trans="'+tr+'" data-book-to="'+esc(bookTo?.href||'')+'" data-book-kind="'+esc(bookTo?.kind||'')+'"><div class="tr">'+card.html+'</div></div>'+dots+'</div>'
-   +'<a id="vcardLink" download="contact.vcf" href="'+vcHref+'" hidden></a>'
+   +'<div class="wrap"><div class="vp" data-draft="'+(d.draft036?'1':'0')+'" data-trans="'+tr+'" data-book-to="'+esc(d.draft036?'':bookTo?.href||'')+'" data-book-kind="'+esc(d.draft036?'':bookTo?.kind||'')+'"><div class="tr">'+card.html+'</div></div>'+dots+'</div>'
+   +(d.draft036?'':'<a id="vcardLink" download="contact.vcf" href="'+vcHref+'" hidden></a>')
    +'<script>('+standaloneRuntime.toString()+')();<\/script>'
    +'</body></html>';
 }
@@ -3977,7 +3978,7 @@ function lockBuilder037(o){
 }
 function exportOrder036(o){
   if(!o||!DB.orders.includes(o)||o.status==='cancelled')return false;
-  const ready=approvedCurrent037(o)&&!slopCheck(o).some(i=>!i.ok);
+  const ready=!storageLocked&&approvedCurrent037(o)&&!slopCheck(o).some(i=>!i.ok);
   if(!ready&&!confirm('Это черновик, не готовая продукция. Скачать HTML с пометкой ЧЕРНОВИК?'))return false;
   downloadCardHtml({...cardFromOrder(o),draft036:!ready},o.slug+(ready?'.html':'-draft.html'));return true;
 }
@@ -4905,7 +4906,7 @@ function archive039(list){
   for(const o of orders){o.archive039={ts:Date.now(),prev:o.status};o.status='cancelled';o.history.push({ts:Date.now(),txt:'Заявка архивирована · платежи сохранены'});}return true;
 }
 function moveOrder(o,st){
-  if(o.archive039&&st!=='cancelled'){if(st==='live'){toast('Сначала верните архивную заявку в правки','⚠️');return;}if(!confirm('Вернуть заявку из архива? Подписка останется на паузе до ручного включения.'))return;delete o.archive039;}
+  if(o.archive039&&st!=='cancelled'){if(st!=='fix'){toast('Сначала верните архивную заявку в правки','⚠️');return;}if(!confirm('Вернуть заявку из архива? Подписка останется на паузе до ручного включения.'))return;delete o.archive039;}
   if(st==='live'){openGate(o);return}
   const prev=o.status;
   o.status=st;o.history.push({ts:Date.now(),txt:'Статус: '+ST[prev].t+' → '+ST[st].t});
@@ -4984,10 +4985,13 @@ function renderGate(o){
 }
 function publishOrder(o){
   if(!o||!DB.orders.includes(o)||o.status==='cancelled'||o.status==='live'||slopCheck(o).some(i=>!i.ok)){toast('Локальный выпуск недоступен: проверьте статус и шлюз','⚠️');return false;}
+  /* Precision 044: release succeeds only after durable local write. */
+  const prev=o.status,oldRelease=o.release037,had=Object.hasOwn(o,'release037'),historyLength=o.history.length,subsLength=DB.subs.length;
   o.release037={ts:Date.now(),card:JSON.stringify(cardFromOrder(o))};
   o.status='live';
   o.history.push({ts:Date.now(),txt:'Антислоп-шлюз пройден · Локальный выпуск (без размещения в интернете)'});
-  ensureLive(o);commit();snd.ok();
+  try{ensureLive(o);writeDB035(JSON.stringify(DB));}catch(e){o.status=prev;if(had)o.release037=oldRelease;else delete o.release037;o.history.length=historyLength;DB.subs.length=subsLength;if(!storageLocked)storageIssue='Выпуск не сохранён. Проверьте свободное место.';updateStorageStatus();toast('Локальный выпуск отменён: запись в базу не удалась','⚠️');return false;}
+  storageDirty=false;storageIssue='';refreshBadges();if(!document.body.classList.contains('clientMode'))renderView(UI.view);if(UI.drawerId)fillDrawer(UI.drawerId);snd.ok();
   toast('✓ '+o.no+' готова локально. HTML можно выгрузить; онлайн-публикация не подключена.','✓');return true;
 }
 /* упаковка текстов: было → стало, подтверждает оператор */
@@ -5298,7 +5302,7 @@ function fillDrawer(id){
     '<div class="dSec">JSON брифа</div><pre class="code" style="max-height:180px">'+esc(briefJson)+'</pre>'+
     '<div class="dSec">История</div><div class="hist">'+o.history.slice().reverse().map(h=>'<div><time>'+dtf(h.ts)+' '+tmf(h.ts)+'</time><span>'+esc(h.txt)+'</span></div>').join('')+'</div>';
   $('#dFoot').innerHTML=
-    '<button class="btn sm" type="button" data-act="builder">🏭 В конвейер</button>'+
+    (o.status==='cancelled'?'':'<button class="btn sm" type="button" data-act="builder">🏭 В конвейер</button>')+
     '<button class="btn ghost sm" type="button" data-act="html">⬇ HTML</button>'+
     (o.status!=='live'?'<button class="btn ghost sm" type="button" data-act="publish">🛡 Шлюз → публикация</button>':'<button class="btn ghost sm" type="button" data-act="show">▶ Показ</button>')+
     '<button class="btn ghost sm" type="button" data-act="pay">'+(o.paid?'↩ Отменить оплату':'₽ Отметить оплату')+'</button>'+
@@ -5457,7 +5461,7 @@ function cardFromOrder(o){
     modules:o.modules,maxScreens:TARIFFS[o.tariff].max,url:'modenna.cards/'+o.slug};
 }
 function bOrder(){
-  return DB.orders.find(o=>o.id===UI.builderId)||DB.orders.find(o=>o.status==='build')||DB.orders.find(o=>o.status!=='cancelled')||null;
+  return DB.orders.find(o=>o.id===UI.builderId&&o.status!=='cancelled')||DB.orders.find(o=>o.status==='build')||DB.orders.find(o=>o.status!=='cancelled')||null;
 }
 const SRSTEPS=[['Бриф','📥'],['JSON','{ }'],['Сборка','🏭'],['Шлюз','🛡'],['Публикация','🚀']];
 const SRMAP={new:0,build:2,review:3,fix:3,live:4,cancelled:0};
@@ -5469,6 +5473,7 @@ function flashSaved(){
   el._t=setTimeout(()=>{el.style.opacity='0'},1400);
 }
 function bindContentEditor(o){
+  if(['live','cancelled'].includes(o.status))return;
   const CF=[['cName','name'],['cRole','role'],['cSlogan','slogan'],['cAbout','about'],['cS1','s1'],['cS2','s2'],['cCh1','ch1'],['cCh2','ch2'],['cLink','link'],['cPromoBig','promoBig'],['cPromo','promo']];
   CF.forEach(pair=>{
     const el=$('#'+pair[0]);if(!el)return;
