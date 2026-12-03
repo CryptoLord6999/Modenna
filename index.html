@@ -1884,6 +1884,7 @@ body[data-theme] #v-builder .bCol h3[tabindex="-1"]:focus{outline:2px solid var(
           <div class="tryFmt trySw" id="tFmt">
             <button type="button" class="on" data-fmt="swipe"><b>📱 Свайп-визитка</b><small>Экраны листаются свайпом</small></button>
             <button type="button" data-fmt="single"><b>📄 Одностраничная</b><small>Всё на одном экране</small></button>
+            <button type="button" data-fmt="hybrid"><b>◈ Hybrid</b><small>Вертикальный профиль · быстрые разделы</small></button>
           </div>
           <label>Размер текста<div class="rangeRow"><input type="range" id="tTs" min="0.85" max="1.25" step="0.05" value="1"><output id="tTsOut">1.00×</output></div></label>
           <label>Скругление<div class="rangeRow"><input type="range" id="tRadius" min="8" max="32" step="1" value="22"><output id="tRadiusOut">22px</output></div></label>
@@ -2116,6 +2117,7 @@ body[data-theme] #v-builder .bCol h3[tabindex="-1"]:focus{outline:2px solid var(
           <div class="fmtGrid" id="bfFmt">
             <button type="button" class="fmtCard on" data-fmt="swipe"><span class="tick">✓</span><span class="fi">📱</span><b>Свайп-визитка</b><p>До 9 экранов. Любой раздел можно убрать.</p></button>
             <button type="button" class="fmtCard" data-fmt="single"><span class="tick">✓</span><span class="fi">📄</span><b>Одностраничная</b><p>Фото, описание, услуга и кнопка записи.</p></button>
+            <button type="button" class="fmtCard" data-fmt="hybrid"><span class="tick">✓</span><span class="fi">◈</span><b>Modenna Hybrid</b><p>Вертикальная визитка с быстрым доступом к разделам.</p></button>
           </div>
         </div>
       </div>
@@ -2323,7 +2325,7 @@ body[data-theme] #v-builder .bCol h3[tabindex="-1"]:focus{outline:2px solid var(
         <label>Канал связи *<input id="iCh1" maxlength="40" placeholder="+7… или @telegram"></label>
         <label>Первая услуга<input id="iS1" maxlength="60" placeholder="Услуга и цена"></label>
         <label>Тариф<select id="iTariff"><option value="start">Старт · 5 900 ₽</option><option value="pro" selected>Про · 14 900 ₽</option><option value="premium">Премиум · 24 900 ₽</option></select></label>
-        <label>Формат<select id="iFmt"><option value="swipe">Свайп-визитка</option><option value="single">Одностраничная</option></select></label>
+        <label>Формат<select id="iFmt"><option value="swipe">Свайп-визитка</option><option value="single">Одностраничная</option><option value="hybrid">Modenna Hybrid</option></select></label>
         <label class="full">Пожелания<textarea id="iWishes" maxlength="300" placeholder="Что важно клиенту"></textarea></label>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2844,7 +2846,20 @@ const CARD_CSS=[
 ".cardScr.mpTheme-cedar .cover:not(.cover--full) h4,.cardScr.mpTheme-cedar .csT{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.015em}",
 ".cardScr.mpTheme-cedar .cvRing{border-radius:38% 62% 56% 44%;transform:rotate(25deg);opacity:.4}",
 ".cardScr.mpTheme-cedar .svRow,.cardScr.mpTheme-cedar .chBtn{border-color:color-mix(in srgb,var(--ca) 22%,transparent);background:color-mix(in srgb,var(--ca) 5%,var(--cbg))}",
-".cardScr.mpTheme-cedar .csBtn:not(.csGhost){background:var(--ca);color:var(--cbg)}"
+".cardScr.mpTheme-cedar .csBtn:not(.csGhost){background:var(--ca);color:var(--cbg)}",
+/* Masterpiece 074: Hybrid card architecture; Board 019 / Ecosystem. */
+".cardScr.mpHybrid{scroll-padding-top:12px}",
+".cardScr.mpHybrid .csSec[data-sec=cover]>.cover{min-height:0}",
+".cardScr.mpHybrid .csSec[data-sec=cover]>.cover:not(.cover--full):not(.cover--half):not(.cover--split){padding:calc(var(--mp-space)*1.25) 0 8px;gap:10px}",
+".cardScr.mpHybrid .cover .cvHint{display:none}",
+".cardScr.mpHybrid .cover--full{min-height:240px!important}",
+".cardScr.mpHybrid .cover--half .cvTop{min-height:100px;aspect-ratio:2/1}",
+".cardScr.mpHybrid .cover--split{min-height:200px!important}",
+".cardScr.mpHybrid .mpHybridNav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:stretch}",
+".cardScr.mpHybrid .mpHybridNav button{flex:1 1 105px;min-height:44px;min-width:0;padding:9px 10px;border:1px solid color-mix(in srgb,var(--ca) 35%,transparent);border-radius:calc(var(--cr)*.55);background:color-mix(in srgb,var(--cink) 5%,transparent);color:var(--cink);font:700 calc(12px*var(--cts))/1.3 Manrope,system-ui,sans-serif;cursor:pointer;text-align:center;overflow-wrap:anywhere}",
+".cardScr.mpHybrid .mpHybridNav button[data-go=contacts],.cardScr.mpHybrid .mpHybridNav button[data-go=book]{border-color:var(--ca);background:color-mix(in srgb,var(--ca) 16%,var(--cbg))}",
+".cardScr.mpHybrid .mpHybridNav button:focus-visible{outline:2px solid var(--cink);outline-offset:2px}",
+".cardScr.mpHybrid .csSec{scroll-margin-top:12px}"
 ].join('\n');
 safe(()=>{const st=document.createElement('style');st.id='card-css';st.textContent=CARD_CSS;document.head.appendChild(st)},'card-css');
 
@@ -4125,7 +4140,7 @@ function servicesOf(d){
 function coverHtml(d){
   const mode=(d.cover&&COVERS[d.cover])?d.cover:'ava';
   const brand='<span class="cvBrand">MODENNA</span>';
-  const hint='<div class="cvHint">'+(d.fmt==='single'?'листайте вниз ↓':'листайте →')+'</div>';
+  const hint='<div class="cvHint">'+((d.fmt==='single'||d.fmt==='hybrid')?'листайте вниз ↓':'листайте →')+'</div>';
   const nameH='<h4>'+esc(d.name||'Ваше имя')+'</h4>';
   const role='<p class="cvRole">'+esc(d.role||'Кто вы · город')+'</p>';
   const slog=d.slogan?'<p class="cvSlog">«'+esc(d.slogan)+'»</p>':'';
@@ -4185,6 +4200,12 @@ function screenHtml(id,d){
   if(id==='qr')return '<div class="csT">QR и ссылка</div><div class="qrWrap">'+qrSvg(d.url)+'</div><div class="qrUrl">'+esc(d.url||'modenna.cards/you')+'</div><p class="csSub" style="text-align:center">QR содержит указанный адрес. Онлайн-размещение визитки и доступность ссылки не проверены.</p><button class="csBtn csGhost" type="button" data-go="cover">↺ На обложку</button>';
   return '';
 }
+/* Board 019: Modenna Ecosystem. Hybrid is an additive card format, with existing release checks and tariff limits. */
+function hybridNav074(mods){
+  const priority=['contacts','book','services','about','why','reviews','promo','qr'];
+  const keys=priority.filter(m=>mods.includes(m));
+  return keys.length?'<nav class="mpHybridNav" aria-label="Разделы визитки">'+keys.map(m=>'<button type="button" data-go="'+m+'">'+esc(m==='book'?'Запись':MODS[m].t)+'</button>').join('')+'</nav>':'';
+}
 function renderCard(d){
   const t0=(window.performance&&performance.now)?performance.now():Date.now();
   const th=THEMES[d.theme]||THEMES.aurora;
@@ -4197,7 +4218,11 @@ function renderCard(d){
   if(d.maxScreens)mods=mods.slice(0,d.maxScreens);
   if(!mods.length)mods=['cover'];
   let screens;
-  if(d.fmt==='single'){
+  if(d.fmt==='hybrid'){
+    const nav=hybridNav074(mods);
+    const body=mods.map((m,i)=>'<div class="csSec" data-sec="'+m+'">'+screenHtml(m,d)+((m==='cover'||(i===0&&!mods.includes('cover')))?nav:'')+'</div>').join('');
+    screens=[{id:'single',t:'Hybrid',html:'<div class="'+cls+' single mpHybrid" style="'+vars+'" data-scr="single">'+body+'</div>'}];
+  }else if(d.fmt==='single'){
     const body=mods.map(m=>'<div class="csSec" data-sec="'+m+'">'+screenHtml(m,d)+'</div>').join('');
     screens=[{id:'single',t:'Всё на одном',html:'<div class="'+cls+' single" style="'+vars+'" data-scr="single">'+body+'</div>'}];
   }else{
@@ -4318,7 +4343,7 @@ function standaloneRuntime(){
 }
 function standalone(d){
   const card=renderCard(d);
-  const tr=(d.trans&&TRANS[d.trans])?d.trans:'swipe';
+  const tr=d.fmt==='hybrid'?'swipe':(d.trans&&TRANS[d.trans])?d.trans:'swipe';
   const dots=card.screens.length>1?'<div class="dots">'+card.screens.map((s,i)=>'<button type="button" data-i="'+i+'"'+(i===0?' class="on"':'')+' aria-label="'+esc(s.t)+'"></button>').join('')+'</div>':'';
   const vcHref='data:text/vcard;charset=utf-8,'+encodeURIComponent(vcardText(d));
   const bookTo=[parseCh(d.ch1),parseCh(d.ch2)].find(c=>c&&['phone','email','telegram'].includes(c.kind));
@@ -4507,7 +4532,7 @@ class Phone{
   set(card,keep){
     const old=this.card?this.card.screens.length:0;
     this.card=card;
-    this.trans=(card.data&&card.data.trans&&TRANS[card.data.trans])?card.data.trans:'swipe';
+    this.trans=card.data?.fmt==='hybrid'?'swipe':(card.data&&card.data.trans&&TRANS[card.data.trans])?card.data.trans:'swipe';
     this.ps.dataset.trans=this.trans;
     this.track.classList.toggle('absMode',!this.isSlide());
     this.track.innerHTML=card.html;
@@ -4679,7 +4704,7 @@ function tryRebuild(){
   $('#tryScrN').textContent=tryCard.screens.length;
   $('#tryWeight').textContent=tryCard.weight.toFixed(1)+' КБ';
   $('#tryMs').textContent=tryCard.ms+' мс';
-  const tt=$('#tryTrans');if(tt)tt.textContent=TRANS[TRY.trans].t;
+  const tt=$('#tryTrans');if(tt)tt.textContent=TRY.fmt==='hybrid'?'Вертикальный':TRANS[TRY.trans].t;
 }
 const tryRebuildD=debounce(tryRebuild,90);
 function tryTransChips(){$$('#tTrans .trChip').forEach(b=>b.classList.toggle('on',b.dataset.tr===TRY.trans))}
@@ -4982,7 +5007,7 @@ function renderReqs(){
     return '<article class="reqCard">'+
       '<div class="reqTop"><span class="reqNo">'+o.no+'</span><span class="statusChip" style="--sc:'+st.c+'">'+st.t+'</span>'+
       '<span class="chip">'+TARIFFS[o.tariff].t+' · '+rub(TARIFFS[o.tariff].price)+'</span>'+
-      '<span class="chip">'+(o.fmt==='swipe'?'📱 свайп':'📄 одна страница')+'</span>'+
+      '<span class="chip">'+(o.fmt==='hybrid'?'◈ Hybrid':o.fmt==='swipe'?'📱 свайп':'📄 одна страница')+'</span>'+
       '<span class="chip">обложка: '+COVERS[o.cover||'ava'].t+'</span>'+
       '<span class="chip">переход: '+TRANS[o.trans||'swipe'].t+'</span></div>'+
       (o.status==='cancelled'?'<p class="mut" style="font-size:13px">Заявка отменена. Если передумаете — создайте новый бриф.</p>':'<div class="timeline">'+tl+'</div>')+
@@ -5536,7 +5561,7 @@ function renderOrders(){
         (items.map(o=>{
           const g=slopCheck(o);const bad=g.filter(i=>!i.ok).length;
           return '<div class="kCard" draggable="true" data-id="'+o.id+'" data-open="'+o.id+'"><b>'+esc(o.name)+'</b>'+
-          '<div class="kMeta"><span class="oNo">'+o.no+'</span><span class="chip">'+TARIFFS[o.tariff].t+'</span><span class="chip">'+(o.fmt==='swipe'?'📱':'📄')+'</span>'+
+          '<div class="kMeta"><span class="oNo">'+o.no+'</span><span class="chip">'+TARIFFS[o.tariff].t+'</span><span class="chip">'+(o.fmt==='hybrid'?'◈':o.fmt==='swipe'?'📱':'📄')+'</span>'+
           '<span class="chip">'+TRANS[o.trans||'swipe'].ico+' '+TRANS[o.trans||'swipe'].t+'</span>'+
           (o.photo?'<span class="chip">📷</span>':'')+
           (o.status!=='live'?'<span class="chip" style="color:'+(bad?'var(--warn)':'var(--acid)')+'">🛡 '+(bad||'✓')+'</span>':'')+
@@ -5559,7 +5584,7 @@ function renderOrders(){
         return '<tr data-open="'+o.id+'"><td><input type="checkbox" data-sel="'+o.id+'"'+(UI.sel.indexOf(o.id)>=0?' checked':'')+' aria-label="Выбрать '+o.no+'"></td>'+
         '<td class="mono" style="color:var(--amb)">'+o.no+'</td>'+
         '<td><b>'+esc(o.name)+'</b><br><small class="dim">'+esc(o.role)+'</small></td>'+
-        '<td>'+TARIFFS[o.tariff].t+'</td><td>'+(o.fmt==='swipe'?'📱 свайп':'📄 одна')+'</td>'+
+        '<td>'+TARIFFS[o.tariff].t+'</td><td>'+(o.fmt==='hybrid'?'◈ Hybrid':o.fmt==='swipe'?'📱 свайп':'📄 одна')+'</td>'+
         '<td style="color:'+(o.status==='live'?'var(--acid)':bad?'var(--warn)':'var(--acid)')+'">'+(o.status==='live'?'✓ пройден':bad?'✕ '+bad:'✓ готов')+'</td>'+
         '<td><span class="statusChip" style="--sc:'+ST[o.status].c+'">'+ST[o.status].t+'</span></td>'+
         '<td>'+slaChip(o)+'</td><td class="mono">'+dtf(o.created)+'</td>'+
@@ -5924,7 +5949,7 @@ function designSnapshot032(o){return Object.fromEntries(DESIGN032.map(k=>[k,k===
 function validDesign032(d,o){
   const own=(m,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(m,k);
   return !!d&&own(THEMES,d.theme)&&own(ACCENTS,d.accent)&&own(TRANS,d.trans)&&own(COVERS,d.cover)&&
-    ['swipe','single'].includes(d.fmt)&&Number.isFinite(d.ts)&&d.ts>=.85&&d.ts<=1.25&&Number.isInteger(d.radius)&&d.radius>=8&&d.radius<=32&&
+    ['swipe','single','hybrid'].includes(d.fmt)&&Number.isFinite(d.ts)&&d.ts>=.85&&d.ts<=1.25&&Number.isInteger(d.radius)&&d.radius>=8&&d.radius<=32&&
     typeof d.grain==='boolean'&&typeof d.glow==='boolean'&&typeof d.photo==='string'&&
     (!d.photo||[0,1,2,3].some(i=>demoPhoto(i)===d.photo)||(/^data:image\/(?:png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(d.photo)))&&
     Array.isArray(d.modules)&&d.modules.includes('cover')&&d.modules.length<=TARIFFS[o.tariff].max&&new Set(d.modules).size===d.modules.length&&d.modules.every(m=>own(MODS,m))&&
@@ -6101,7 +6126,7 @@ function renderBuilder(){
           '<label>Размер текста<div class="rangeRow"><input type="range" id="bTs" min="0.85" max="1.25" step="0.05" value="'+o.ts+'"><output id="bTsOut">'+Number(o.ts).toFixed(2)+'×</output></div></label>'+
           '<label>Скругление<div class="rangeRow"><input type="range" id="bRadius" min="8" max="32" step="1" value="'+o.radius+'"><output id="bRadiusOut">'+o.radius+'px</output></div></label>'+
           '<div style="display:flex;gap:16px;flex-wrap:wrap"><label class="tgl"><input type="checkbox" id="bGrain"'+(o.grain?' checked':'')+'><i></i><span>Зерно</span></label><label class="tgl"><input type="checkbox" id="bGlow"'+(o.glow?' checked':'')+'><i></i><span>Свечение</span></label></div>'+
-          '<div class="subHead">Формат</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="viewChip'+(o.fmt==='swipe'?' on':'')+'" type="button" data-bfmt="swipe">📱 Свайп</button><button class="viewChip'+(o.fmt==='single'?' on':'')+'" type="button" data-bfmt="single">📄 Одна страница</button></div>'+
+          '<div class="subHead">Формат</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="viewChip'+(o.fmt==='swipe'?' on':'')+'" type="button" data-bfmt="swipe">📱 Свайп</button><button class="viewChip'+(o.fmt==='single'?' on':'')+'" type="button" data-bfmt="single">📄 Одна страница</button><button class="viewChip'+(o.fmt==='hybrid'?' on':'')+'" type="button" data-bfmt="hybrid">◈ Hybrid</button></div>'+
         '</div></div>'+
       '</div>'+
       '<div class="bStage">'+
@@ -6246,7 +6271,7 @@ function bPreview(){
   set('#bMs',bCard.ms+' мс');
   set('#bLeads',DB.leads.filter(l=>l.orderNo===o.no).length);
   set('#bCoverNow',COVERS[o.cover||'ava'].t);
-  set('#bTransNow',TRANS[o.trans||'swipe'].t);
+  set('#bTransNow',o.fmt==='hybrid'?'Вертикальный':TRANS[o.trans||'swipe'].t);
   const jb=$('#jsonBox');if(jb)jb.textContent=JSON.stringify(cardFromOrder(o),['name','role','slogan','about','s1','p1','s2','p2','ch1','ch2','link','theme','fmt','trans','cover','promoBig','promo','reviews','modules','ts','radius'],2);
 }
 
@@ -6271,7 +6296,7 @@ function openShow(card,meta){
     });
   }
   showPhone.set(card,false);
-  const trName=TRANS[(card.data&&card.data.trans)||'swipe'].t;
+  const trName=card.data?.fmt==='hybrid'?'Вертикальный':TRANS[(card.data&&card.data.trans)||'swipe'].t;
   const cvName=COVERS[(card.data&&card.data.cover)||'ava'].t;
   $('#showStats').innerHTML=[[card.screens.length,'экранов'],[card.weight.toFixed(1)+' КБ','вес'],[card.ms+' мс','сборка'],[cvName,'обложка'],[trName,'переход'],[meta.leads||0,'лиды']]
     .map(s=>'<div><b>'+s[0]+'</b><small>'+s[1]+'</small></div>').join('');
@@ -6417,7 +6442,7 @@ function validateRecovery(d){
   if(!one(s.theme,THEMES)||!['compact','normal','spacious'].includes(s.density)||!fields(s,'sound glow testFlow',bool)||!fields(s,'ts anim period slaHours',num)||s.ts<.85||s.ts>1.3||s.anim<0||s.anim>1.5||![7,30,90,365].includes(s.period)||s.slaHours<1||s.slaHours>48)fail();
   const photos=[0,1,2,3].map(demoPhoto);
   const photo=x=>txt(x)&&(!x||photos.includes(x)||/^data:image\/(?:png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(x));
-  if(!list(d.orders,o=>obj(o)&&token(o.id)&&no(o.no)&&token(o.slug)&&one(o.tariff,TARIFFS)&&one(o.status,ST)&&one(o.source,SRCNAME)&&one(o.theme,THEMES)&&one(o.accent,ACCENTS)&&one(o.trans,TRANS)&&one(o.cover,COVERS)&&['swipe','single'].includes(o.fmt)&&fields(o,'name role city slogan s1 s2 ch1 ch2 about link wishes promoBig promo',txt)&&fields(o,'p1 p2 ts radius created due',num)&&fields(o,'paid grain glow',bool)&&photo(o.photo)&&list(o.modules,m=>one(m,MODS))&&o.modules.includes('cover')&&likes(o.likes)&&list(o.reviews,r=>obj(r)&&txt(r.n)&&txt(r.t))&&list(o.history,h=>obj(h)&&num(h.ts)&&txt(h.txt))&&(o.txId==null||token(o.txId))))fail();
+  if(!list(d.orders,o=>obj(o)&&token(o.id)&&no(o.no)&&token(o.slug)&&one(o.tariff,TARIFFS)&&one(o.status,ST)&&one(o.source,SRCNAME)&&one(o.theme,THEMES)&&one(o.accent,ACCENTS)&&one(o.trans,TRANS)&&one(o.cover,COVERS)&&['swipe','single','hybrid'].includes(o.fmt)&&fields(o,'name role city slogan s1 s2 ch1 ch2 about link wishes promoBig promo',txt)&&fields(o,'p1 p2 ts radius created due',num)&&fields(o,'paid grain glow',bool)&&photo(o.photo)&&list(o.modules,m=>one(m,MODS))&&o.modules.includes('cover')&&likes(o.likes)&&list(o.reviews,r=>obj(r)&&txt(r.n)&&txt(r.t))&&list(o.history,h=>obj(h)&&num(h.ts)&&txt(h.txt))&&(o.txId==null||token(o.txId))))fail();
   if(d.orders.some(o=>Object.hasOwn(o,'releaseArchive045')&&(!Array.isArray(o.releaseArchive045)||o.releaseArchive045.length>RELEASE_LIMIT045||!o.releaseArchive045.every(validRelease045))))fail();
   if(new Set(d.orders.map(o=>o.id)).size!==d.orders.length||new Set(d.orders.map(o=>o.no)).size!==d.orders.length||d.orders.some(o=>Number(o.no.slice(4))>=d.seq))fail();
   if(!list(d.leads,l=>obj(l)&&token(l.id)&&no(l.orderNo)&&fields(l,'name service',txt)&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&/^\d{2}:\d{2}$/.test(l.time)&&['WhatsApp','Telegram'].includes(l.channel)&&['new','sent','won'].includes(l.status)&&num(l.ts)))fail();
