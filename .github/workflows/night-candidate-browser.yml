@@ -1,0 +1,30 @@
+name: Night candidate browser acceptance
+on:
+  push:
+    branches: ['night/modenna-2026-12-04']
+    paths:
+      - 'spatial/order-lab/**'
+      - 'spatial/studio-004/**'
+      - 'tests/night_order_*.py'
+      - '.github/workflows/night-candidate-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - run: test "$(git hash-object prototypes/engine/masterpiece-074.js)" = d5f40aa96548aa54596dfacd091fbc071a0c93c9
+      - run: python3 tests/night_order_fixture.py ci-night-site
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Test staged fitting and Mobile Studio
+        run: |
+          python -m http.server 8080 --bind 127.0.0.1 --directory ci-night-site &
+          python tests/night_order_browser.py ${{ matrix.browser }}
