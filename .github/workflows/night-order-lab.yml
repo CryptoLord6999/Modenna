@@ -1,0 +1,19 @@
+name: Night order handoff
+on:
+  push:
+    branches: ['night/modenna-2026-12-04']
+    paths:
+      - 'spatial/order-lab/**'
+      - 'tests/order_lab_*.mjs'
+      - '.github/workflows/night-order-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/order_lab_handoff.mjs tests/order_lab_operator.mjs tests/order_lab_swipe.mjs
+      - run: python3 -m py_compile spatial/order-lab/build_private.py spatial/order-lab/build_swipe_bridge.py
