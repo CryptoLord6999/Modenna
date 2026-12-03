@@ -1755,6 +1755,12 @@ body[data-theme] #clientRoot .ctaBox::before{display:none}
 body[data-theme] #clientRoot .ctaBox h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.04em}
 @media(max-width:1180px){body[data-theme] #clientRoot .heroStage{border-left:0;border-top:1px solid var(--line2)}}
 </style>
+<style id="signature-067">
+/* Signature tokens: isolate new UI selectors from the existing card engine. */
+#opRoot{--sig-control-radius:5px;--sig-control-min:44px;--sig-edge:var(--line2);--sig-surface:var(--bg1)}
+body[data-theme] #opRoot :is(#sigMore060,#studioTabs061 button){border-radius:var(--sig-control-radius);min-height:var(--sig-control-min)}
+body[data-theme] #opRoot :is(#sigTools060,#studioTabs061){border-color:var(--sig-edge);background:var(--sig-surface)}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
