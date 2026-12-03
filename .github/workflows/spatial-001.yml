@@ -20,7 +20,7 @@ jobs:
           git diff --exit-code --diff-filter=DMRTUXB 24d8e3c9b4dadba51224d5f769b220c64f1f681a HEAD
           test "$(git hash-object prototypes/modenna-perfection-015.html)" = '97b8819748cb6fd055101ed8241549406dee2111'
           test "$(git hash-object prototypes/engine/masterpiece-074.js)" = 'd5f40aa96548aa54596dfacd091fbc071a0c93c9'
-      - run: python -m pip install playwright==1.51.0
+      - run: python -m pip install playwright==1.51.0 pillow==11.3.0
       - run: python -m playwright install --with-deps chromium webkit
       - run: python tests/spatial_001.py
       - uses: actions/upload-artifact@v4

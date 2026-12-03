@@ -4,7 +4,8 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from functools import partial
 from hashlib import sha256
-import json
+import json, io
+from PIL import Image
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"artifacts"/"spatial-001"
@@ -61,7 +62,23 @@ try:
                         expect(p.locator("#glass")).to_be_hidden()
                     else:
                         check(p.locator("#expand").bounding_box()["height"]>=44,prefix+" touch target")
+                    if mode=="room":
+                        # Check visible rasterized faces, not just computed transform values.
+                        # Temporary opaque probe colors let us measure each plane even on pale walls.
+                        faces={".wall.left":(235,31,104),".wall.right":(21,167,235),".floor":(34,184,78),".ceiling":(224,150,22)}
+                        for selector,rgb in faces.items():
+                            p.locator(selector).evaluate("(e,c)=>{e.dataset.originalStyle=e.getAttribute('style')||'';e.style.background='rgb('+c.join(',')+')';e.style.boxShadow='none';}",list(rgb))
+                        try:
+                            png=p.locator(".stage").screenshot(animations="disabled")
+                            colors=Image.open(io.BytesIO(png)).convert("RGB").getcolors(maxcolors=10000000)
+                            counts={rgb:n for n,rgb in colors}
+                            for selector,rgb in faces.items():
+                                check(counts.get(rgb,0)>100,prefix+" visibly rasterized "+selector+" pixels="+str(counts.get(rgb,0)))
+                        finally:
+                            for selector in faces:
+                                p.locator(selector).evaluate("(e)=>{const s=e.dataset.originalStyle;if(s)e.setAttribute('style',s);else e.removeAttribute('style');delete e.dataset.originalStyle}")
                     if width in (1440,390):
+                        p.evaluate("window.scrollTo(0,0)")
                         p.screenshot(path=str(OUT/f"{engine}-{width}-{mode}.png"),animations="disabled")
                 check(p.evaluate("localStorage.length===0"),prefix+" no writes to business storage")
                 check(all(x.startswith("http://127.0.0.1:") for x in requests),prefix+" no external runtime requests")

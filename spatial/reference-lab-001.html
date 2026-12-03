@@ -27,14 +27,16 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
 .stage{isolation:isolate;position:relative;height:clamp(500px,73vh,790px);height:clamp(500px,73svh,790px);overflow:hidden;background:var(--stage);border-radius:24px;min-width:0;box-shadow:0 1px 0 #fff8,0 12px 45px #4c443317;transition:background .55s}
 .stage-label{position:absolute;z-index:6;left:22px;top:19px;display:flex;gap:9px;align-items:center;font-size:10px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:#4f5049;pointer-events:none}
 .stage-label:before{content:"";width:6px;height:6px;border-radius:50%;background:#a68157;box-shadow:0 0 0 4px #a6815722}
-.scene{--rw:clamp(330px,68cqw,1000px);--rh:clamp(390px,78cqh,620px);--dep:clamp(145px,22cqw,340px);position:absolute;inset:0;container-type:size;perspective:clamp(560px,100vw,1350px);perspective-origin:50% 50%;background:linear-gradient(180deg,#efeeec,#d1d0cb 65%,#b4b1a9);overflow:hidden}
-.world{position:absolute;width:var(--rw);height:var(--rh);left:50%;top:50%;transform:translate(-50%,-50%) rotateY(var(--angle));transform-style:preserve-3d;transition:transform 680ms var(--ease)}
-.wall{position:absolute;backface-visibility:hidden;overflow:hidden}
+.scene{--rw:clamp(330px,68cqw,1000px);--rh:clamp(390px,78cqh,620px);--dep:clamp(145px,22cqw,340px);position:absolute;inset:0;container-type:size;--camera-distance:clamp(560px,100vw,1350px);background:linear-gradient(180deg,#efeeec,#d1d0cb 65%,#b4b1a9);overflow:hidden}
+/* Keep perspective outside the size-containment and clipping context (WebKit). */
+.camera{position:absolute;inset:0;perspective:var(--camera-distance);-webkit-perspective:var(--camera-distance);perspective-origin:50% 50%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.world{position:absolute;width:var(--rw);height:var(--rh);left:50%;top:50%;transform:translate(-50%,-50%) rotateY(var(--angle));transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 680ms var(--ease)}
+.wall{position:absolute;backface-visibility:visible;-webkit-backface-visibility:visible}
 .back{width:100%;height:100%;transform:translateZ(calc(-1 * var(--dep)));background:radial-gradient(ellipse at 50% 5%,#fcfbf9,#e5e3de 58%,#d1cec6);box-shadow:inset 0 0 38px #514b3c18;display:grid;place-items:center}
 .left,.right{height:100%;width:calc(2 * var(--dep));background:linear-gradient(90deg,#c7c5be,#e4e1da);display:grid;place-items:center}
 .left{left:calc(-2 * var(--dep));transform-origin:right center;transform:translateZ(calc(-1 * var(--dep))) rotateY(90deg);background:linear-gradient(90deg,#ebe9e5,#c6c3bd)}
 .right{left:100%;transform-origin:left center;transform:translateZ(calc(-1 * var(--dep))) rotateY(-90deg)}
-.floor,.ceiling{position:absolute;width:100%;height:calc(2 * var(--dep));transform-origin:top center;backface-visibility:hidden}
+.floor,.ceiling{position:absolute;width:100%;height:calc(2 * var(--dep));transform-origin:top center;backface-visibility:visible;-webkit-backface-visibility:visible}
 .floor{top:100%;transform:translateZ(calc(-1 * var(--dep))) rotateX(90deg);background:repeating-linear-gradient(90deg,transparent 0 139px,#706a5a10 140px 141px),linear-gradient(#bcb8ae,#e0ddd7);box-shadow:inset 0 18px 35px #39362f25}
 .ceiling{bottom:100%;transform-origin:bottom center;transform:translateZ(calc(-1 * var(--dep))) rotateX(-90deg);background:linear-gradient(#eeeae2,#c3c0b9)}
 /* Mounted samples are visual mockups, not business tools. */
@@ -110,7 +112,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
  .studies button{padding:0 10px;flex:1;font-size:12px}
  .stage{height:clamp(480px,66svh,650px);border-radius:17px}
  .stage-label{left:14px;top:15px;font-size:9px}
- .scene{--rw:clamp(300px,78cqw,460px);--rh:clamp(360px,77cqh,485px);--dep:clamp(110px,26cqw,165px);perspective:570px}
+ .scene{--rw:clamp(300px,78cqw,460px);--rh:clamp(360px,77cqh,485px);--dep:clamp(110px,26cqw,165px);--camera-distance:570px}
  .wall-name{font-size:26px}
  .mount{width:85%;gap:8px}
  .wall-index{font-size:9px}
@@ -165,12 +167,12 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
     </g>
   </svg>
   <div class="scene" id="roomScene" aria-hidden="true">
-   <div class="world">
+   <div class="camera"><div class="world">
     <div class="floor"></div><div class="ceiling"></div>
     <div class="wall left"><div class="mount side-mount"><div class="wall-index">02 / ORDERS</div><div class="wall-name">Заказы</div><div class="order-sample"><div class="order-line"><i></i> Identity <small>Новый</small></div><div class="order-line"><i></i> Signature <small>В работе</small></div><div class="order-line"><i></i> Black <small>Готов</small></div></div></div></div>
     <div class="wall back"><div class="mount"><div class="wall-index">03 / CREATIVE ATELIER</div><div class="wall-name">Студия</div><div class="studio-surface"><div class="sample-card dark"><div class="seal">M</div><b>Maison<br>Botanique</b><small>IDENTITY STUDY</small></div><div class="sample-card ivory"><div class="seal">A</div><b>Anna<br>Atelier</b><small>DESIGN STUDY</small></div></div></div></div>
     <div class="wall right"><div class="mount side-mount"><div class="wall-index">04 / MANAGEMENT</div><div class="wall-name">Финансы</div><div class="finance-sample"><p>Демонстрация</p><strong>₽ 148 600</strong><svg viewBox="0 0 180 65" fill="none"><path d="M0 60H180M0 30H180" stroke="#a19c90" stroke-opacity=".4"/><path d="M0 50C17 43 22 57 42 39S71 50 91 28S125 36 142 12S163 22 180 4" stroke="#65785d" stroke-width="2.2" stroke-linecap="round"/></svg></div></div></div>
-   </div>
+   </div></div>
   </div>
   <aside class="glass" id="glass" data-expanded="false" aria-label="Образец стеклянной панели">
    <div class="glass-top"><button type="button" id="expand" aria-label="Развернуть стеклянную панель" aria-expanded="false" aria-controls="glassNav"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 5v14M14 9l3 3-3 3"/></svg></button><span class="glass-title">Modenna</span></div>
