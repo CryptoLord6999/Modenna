@@ -134,6 +134,15 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding
  input[type=range]{flex:1;min-width:0}
 }
 @media(max-width:360px){.studies button{padding:0 7px;font-size:11px}.sample-card{width:69px}.glass{left:8px}}
+/* Independent projected planes, same pinhole camera in both browser engines.
+   Each matrix3d maps a real planar rectangle to its perspective projection.
+   No nested perspective context or backface culling needed. */
+.camera{perspective:none;-webkit-perspective:none;transform-style:flat;-webkit-transform-style:flat}
+.world{inset:0;width:100%;height:100%;transform:none;transform-style:flat;-webkit-transform-style:flat;transition:none}
+.world>.wall,.world>.floor,.world>.ceiling{top:0;left:0;bottom:auto;right:auto;transform-origin:0 0;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none;box-sizing:border-box}
+.world>.back{z-index:1}
+.world>.floor,.world>.ceiling{z-index:2}
+.world>.left,.world>.right{z-index:3}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 @media(forced-colors:active){.glass,.studio-surface,.order-sample,.finance-sample{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}.glass button{color:ButtonText}.wall-name,.wall-index,.stage-label{color:CanvasText}}
 </style>
@@ -207,9 +216,43 @@ function expand(value){
  by('expand').setAttribute('aria-expanded',String(value));
  by('expand').setAttribute('aria-label',value?'Свернуть стеклянную панель':'Развернуть стеклянную панель');
 }
+let currentAngle=0;
+function projectRoom(){
+ const scene=by('roomScene'),w=scene.clientWidth,h=scene.clientHeight;
+ if(!w||!h)return;
+ const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+ const mobile=matchMedia('(max-width:680px)').matches;
+ const rw=mobile?clamp(.78*w,300,460):clamp(.68*w,330,1000);
+ const rh=mobile?clamp(.77*h,360,485):clamp(.78*h,390,620);
+ const dep=mobile?clamp(.26*w,110,165):clamp(.22*w,145,340);
+ const d=mobile?570:clamp(innerWidth,560,1350);
+ const theta=currentAngle*Math.PI/180,cs=Math.cos(theta),sn=Math.sin(theta);
+ const rotate=([x,y,z])=>[x*cs+z*sn,y,-x*sn+z*cs];
+ const a=rw/2,b=rh/2;
+ // A = top left origin, U and V = unit axes measured in world pixels.
+ const planes=[
+ ['.back',[-a,-b,-dep],[1,0,0],[0,1,0],rw,rh],
+ ['.left',[-a,-b,dep],[0,0,-1],[0,1,0],2*dep,rh],
+ ['.right',[a,-b,-dep],[0,0,1],[0,1,0],2*dep,rh],
+ ['.floor',[-a,b,-dep],[1,0,0],[0,0,1],rw,2*dep],
+ ['.ceiling',[-a,-b,dep],[1,0,0],[0,0,-1],rw,2*dep]
+ ];
+ for(const [selector,origin,axisU,axisV,width,height] of planes){
+   const [x,y,z]=rotate(origin),[ux,uy,uz]=rotate(axisU),[vx,vy,vz]=rotate(axisV);
+   const den=d-z,ox=w/2,oy=h/2;
+   // xscreen = (d*x + ox*(d-z))/(d-z); similarly yscreen.
+   const m=[(d*ux-ox*uz)/den,(d*uy-oy*uz)/den,0,-uz/den,
+     (d*vx-ox*vz)/den,(d*vy-oy*vz)/den,0,-vz/den,
+     0,0,1,0,ox+d*x/den,oy+d*y/den,0,1];
+   const p=scene.querySelector(selector);
+   p.style.width=width+'px';p.style.height=height+'px';
+   p.style.transform='matrix3d('+m.map(n=>Number(n.toFixed(10))).join(',')+')';
+ }
+ scene.dataset.projection='pinhole';
+}
 function angle(value){
  const n=Math.max(-18,Math.min(18,Math.round(Number(value)||0)));
- root.style.setProperty('--angle',n+'deg');by('angle').value=n;by('angleValue').textContent=n+'°';
+ currentAngle=n;root.style.setProperty('--angle',n+'deg');by('angle').value=n;by('angleValue').textContent=n+'°';projectRoom();
 }
 function selectMode(key){
  if(!Object.hasOwn(modes,key))return;
@@ -225,6 +268,8 @@ document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click'
 by('angle').addEventListener('input',e=>angle(e.target.value));
 by('reset').addEventListener('click',()=>angle(0));
 selectMode('continuum');
+new ResizeObserver(projectRoom).observe(by('roomScene'));
+window.addEventListener('resize',projectRoom);
 </script>
 </body>
 </html>

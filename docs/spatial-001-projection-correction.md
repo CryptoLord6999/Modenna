@@ -1,0 +1,2 @@
+# Reference Lab 001 projection correction
+Run 47167571105 failed the new rasterized-plane checks on WebKit 1440 (left face 0 pixels) despite passing Chromium. Do not waive this test. Replace nested CSS 3D rendering with independent matrix3d homographies of actual 3D planes projected by a pinhole camera. This is a fixed three-wall visual experiment with angle inspection, not the 003/004 geometry/navigation implementation. Retain all raster checks, extend angle matrix assertions and preserve zero storage writes. No Golden Master changes.
