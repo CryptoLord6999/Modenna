@@ -1,0 +1,20 @@
+name: Genesis 010 final acceptance
+on:
+  push:
+    branches: [modenna-os-prototype-001]
+    paths:
+      - 'prototypes/modenna-os-010.html'
+      - 'tests/genesis_010.py'
+      - '.github/workflows/genesis-010.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/genesis_010.py
