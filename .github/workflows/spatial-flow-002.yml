@@ -1,0 +1,35 @@
+name: Spatial Flow 002 acceptance
+on:
+  push:
+    branches: [modenna-spatial-flow-002]
+    paths: ['spatial/flow-002.html', 'tests/spatial_flow_002.py', '.github/workflows/spatial-flow-002.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Confirm baseline files unchanged
+        run: |
+          git merge-base --is-ancestor a67e4237ccc555a1814e7c127e445ce3e266645a HEAD
+          git diff --exit-code 24d8e3c9b4dadba51224d5f769b220c64f1f681a HEAD -- prototypes/modenna-perfection-015.html prototypes/engine/masterpiece-074.js
+          git diff --exit-code a67e4237ccc555a1814e7c127e445ce3e266645a HEAD -- spatial/flow-001.html
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: python tests/spatial_flow_002.py ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spatial-flow-002-${{ matrix.browser }}
+          path: artifacts/flow-002/
+          if-no-files-found: warn
+          retention-days: 14
