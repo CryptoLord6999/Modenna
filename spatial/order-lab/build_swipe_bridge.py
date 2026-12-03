@@ -33,7 +33,7 @@ assert 'swipe-loader.mjs' in html
 file.write_text(html,encoding='utf-8')
 file=mobile/'mobile.css'
 with file.open('a',encoding='utf-8') as stream:
-    stream.write('\\n[hidden]{display:none!important}\\n'.replace('\\\\n','\\n'))
+    stream.write('\n[hidden]{display:none!important}\n')
 file=mobile/'mobile.js'
 js=file.read_text(encoding='utf-8')
 guard='const draft = {name: specimen.name, role: specimen.role};'
