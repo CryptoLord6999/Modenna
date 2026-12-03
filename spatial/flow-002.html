@@ -139,7 +139,8 @@ function renderEditor(a){
       if(event.key!=='Enter'&&event.key!=='Escape')return;
       event.preventDefault();
       if(event.key==='Escape'){input.value=beforeEdit;syncText()}
-      finishInline();
+      preview.hidden=false;
+      // Move focus before blur restores the input to its form field.
       preview.focus({preventScroll:true});
     });
     field.append(input);
