@@ -5787,6 +5787,63 @@ safe(initCarousel,'carousel');
 safe(initBrief,'brief');
 safe(initReqs,'reqs');
 safe(initOpShell,'op-shell');
+/* Precision 031 — local JSON recovery; no remote requests */
+const RECOVERYKEY=DBKEY+'.before-import';
+function validateRecovery(d){
+  const fail=()=>{throw new Error('Несовместимый или повреждённый JSON базы 2.4.')};
+  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const txt=x=>typeof x==='string';
+  const num=x=>typeof x==='number'&&Number.isFinite(x);
+  const bool=x=>typeof x==='boolean';
+  const token=x=>txt(x)&&/^[a-zA-Z0-9_-]+$/.test(x);
+  const one=(x,m)=>txt(x)&&Object.prototype.hasOwnProperty.call(m,x);
+  const list=(a,f)=>Array.isArray(a)&&a.every(f);
+  const fields=(o,keys,f)=>keys.split(' ').every(k=>f(o[k]));
+  const no=x=>txt(x)&&/^MDN-\d+$/.test(x);
+  const likes=a=>list(a,x=>Number.isInteger(x)&&x>=0&&x<DEMOS.length);
+  function scan(x,depth=0){
+    if(depth>12)fail();
+    if(Array.isArray(x)){x.forEach(v=>scan(v,depth+1));return;}
+    if(obj(x)){Object.keys(x).forEach(k=>{if(['__proto__','constructor','prototype'].includes(k))fail();scan(x[k],depth+1)});return;}
+    if(x!==null&&!txt(x)&&!num(x)&&!bool(x))fail();
+  }
+  scan(d);
+  if(!obj(d)||d.v!=='2.4'||!obj(d.settings)||!Number.isSafeInteger(d.seq)||d.seq<1||!fields(d,'notif visits',num))fail();
+  const s=d.settings;
+  if(!one(s.theme,THEMES)||!['compact','normal','spacious'].includes(s.density)||!fields(s,'sound glow testFlow',bool)||!fields(s,'ts anim period slaHours',num)||s.ts<.85||s.ts>1.3||s.anim<0||s.anim>1.5||![7,30,90,365].includes(s.period)||s.slaHours<1||s.slaHours>48)fail();
+  const photos=[0,1,2,3].map(demoPhoto);
+  const photo=x=>txt(x)&&(!x||photos.includes(x)||/^data:image\/(?:png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(x));
+  if(!list(d.orders,o=>obj(o)&&token(o.id)&&no(o.no)&&token(o.slug)&&one(o.tariff,TARIFFS)&&one(o.status,ST)&&one(o.source,SRCNAME)&&one(o.theme,THEMES)&&one(o.accent,ACCENTS)&&one(o.trans,TRANS)&&one(o.cover,COVERS)&&['swipe','single'].includes(o.fmt)&&fields(o,'name role city slogan s1 s2 ch1 ch2 about link wishes promoBig promo',txt)&&fields(o,'p1 p2 ts radius created due',num)&&fields(o,'paid grain glow',bool)&&photo(o.photo)&&list(o.modules,m=>one(m,MODS))&&o.modules.includes('cover')&&likes(o.likes)&&list(o.reviews,r=>obj(r)&&txt(r.n)&&txt(r.t))&&list(o.history,h=>obj(h)&&num(h.ts)&&txt(h.txt))&&(o.txId==null||token(o.txId))))fail();
+  if(new Set(d.orders.map(o=>o.id)).size!==d.orders.length||new Set(d.orders.map(o=>o.no)).size!==d.orders.length||d.orders.some(o=>Number(o.no.slice(4))>=d.seq))fail();
+  if(!list(d.leads,l=>obj(l)&&token(l.id)&&no(l.orderNo)&&fields(l,'name service',txt)&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&/^\d{2}:\d{2}$/.test(l.time)&&['WhatsApp','Telegram'].includes(l.channel)&&['new','sent','won'].includes(l.status)&&num(l.ts)))fail();
+  if(!list(d.tx,t=>obj(t)&&token(t.id)&&num(t.ts)&&num(t.amount)&&['income','expense'].includes(t.type)&&['Сборка','Подписка','Хостинг','Реклама','NFC','Дизайн','Резерв','Прочее'].includes(t.cat)&&txt(t.note)&&(t.orderNo==null||no(t.orderNo))))fail();
+  if(!list(d.subs,s=>obj(s)&&no(s.orderNo)&&txt(s.name)&&one(s.plan,TARIFFS)&&num(s.monthly)&&bool(s.active))||!list(d.debts,b=>obj(b)&&token(b.id)&&txt(b.name)&&num(b.amount)&&num(b.due)))fail();
+  if(!likes(d.likes)||!list(d.client,token)||!list(d.views,v=>obj(v)&&token(v.id)&&txt(v.name)&&obj(v.f)&&txt(v.f.q)&& (v.f.status==='all'||one(v.f.status,ST))&&(v.f.tariff==='all'||one(v.f.tariff,TARIFFS))&&(v.f.source==='all'||one(v.f.source,SRCNAME))&&['kanban','table'].includes(v.f.mode)))fail();
+  return d;
+}
+function recoverLocalJSON(raw){
+  const next=validateRecovery(JSON.parse(raw));
+  const old=localStorage.getItem(DBKEY);
+  const summary='Заказы: '+next.orders.length+' · лиды: '+next.leads.length+' · проводки: '+next.tx.length;
+  if(!confirm('Восстановить локальную базу? '+summary+'\nТекущая база будет заменена, предыдущая сохранится в резерве. Страница перезагрузится.'))return false;
+  if(localStorage.getItem(DBKEY)!==old)throw new Error('База изменена в другой вкладке. Повторите импорт.');
+  const backup=storageLocked&&old!==null?old:JSON.stringify(DB);
+  localStorage.setItem(RECOVERYKEY,backup);
+  localStorage.setItem(DBKEY,JSON.stringify(next));
+  storageDirty=false;storageLocked=true;
+  location.reload();return true;
+}
+function initRecovery031(){
+  const anchor=$('#exportDb');if(!anchor)return;
+  const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.id='recoveryFile031';
+  const button=(id,label,after,handler)=>{const b=document.createElement('button');b.type='button';b.className='btn ghost sm';b.id=id;b.textContent=label;b.onclick=handler;after.after(b);return b};
+  const pick=()=>{file.value='';file.click()};
+  button('importDb031','↑ Импорт JSON',anchor,pick);anchor.after(file);
+  const help=$('#reseedBtn');
+  if(help){const b=button('helpImport031','↑ Восстановить JSON',help,pick);button('previousDb031','⬇ Предыдущая база',b,()=>{try{const raw=localStorage.getItem(RECOVERYKEY);if(raw===null){toast('Предыдущей копии пока нет','ℹ');return;}if(download('modenna-before-import.json',raw))toast('Запрошена выгрузка предыдущей базы','⬇');}catch(e){toast('Хранилище недоступно','⚠️')}});}
+  file.onchange=async()=>{const f=file.files&&file.files[0];if(!f)return;try{if(f.size>5*1024*1024)throw new Error('Файл больше 5 МБ.');recoverLocalJSON(await f.text());}catch(e){toast('Импорт не выполнен: '+esc(e.message),'⚠️',null,7000);}finally{file.value='';}};
+}
+safe(initRecovery031,'recovery-031');
 safe(initKeys,'keys');
 safe(refreshBadges,'badges');
 safe(syncLikes,'likes');
