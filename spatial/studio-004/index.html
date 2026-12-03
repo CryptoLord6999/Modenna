@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e6e5df"><title>Modenna · Mobile Studio 004</title>
+<link rel="stylesheet" href="mobile.css">
+<script defer src="../../prototypes/engine/masterpiece-074.js"></script>
+<script defer src="../studio-003/specimen.js"></script><script defer src="mobile.js"></script>
+</head>
+<body>
+<header><a class="brand" href="../flow-003.html">modenna<span>.</span></a><span class="division">Studio 004</span><a class="back" href="../flow-003.html#orders">← Заказы</a></header>
+<main>
+<div class="intro"><div><p class="meta">MDN-2484 · Фотограф</p><h1>Игорь Ветров</h1></div><div class="modes" role="group" aria-label="Режим просмотра"><button id="solo" aria-pressed="true">Макет</button><button id="compare" aria-pressed="false">Сравнить</button></div></div>
+<section class="desk" aria-label="Рабочий холст">
+<div class="canvas">
+<figure id="reference" hidden><figcaption>Эталон <small>Masterpiece 074</small></figcaption><iframe title="Эталон Masterpiece 074"></iframe></figure>
+<figure id="specimen-work"><figcaption>Рабочий макет <small>Studio</small></figcaption><iframe id="working" title="Рабочая визитка"></iframe></figure>
+</div>
+<aside><button id="tools" aria-expanded="false" aria-controls="panel"><span class="sliders" aria-hidden="true">☷</span><span>Инструменты</span></button>
+<div id="panel" hidden><div class="panel-top"><h2>Обложка</h2><button id="done" type="button">Готово</button></div><label>Имя<input id="name" maxlength="70" enterkeyhint="done" autocomplete="off"></label><label>Подпись<input id="role" maxlength="90" enterkeyhint="done" autocomplete="off"></label><button id="reset" disabled>Вернуть эталонный текст</button></div></aside>
+<nav class="phone-bar" aria-label="Навигация по визитке">
+<button id="mobile-previous" type="button" aria-label="Предыдущий экран">←</button><span id="mobile-page" aria-live="polite">1 / 9</span><button id="mobile-next" type="button" aria-label="Следующий экран">→</button><button id="mobile-reference" type="button" aria-pressed="false">Эталон</button><button id="mobile-edit" type="button" aria-expanded="false" aria-controls="panel">Править</button>
+</nav></section>
+<footer><span>Нажми на имя или подпись в рабочем макете. На телефоне листай карточку или используй стрелки.</span><span id="feedback" role="status">Черновик в этой вкладке</span></footer>
+</main></body></html>
