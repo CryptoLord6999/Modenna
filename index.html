@@ -1526,6 +1526,24 @@ body[data-theme] #opRoot #v-dash .alert .ai{background:none;border:0;font-size:0
 body[data-theme] #opRoot #v-dash .alert .ai::before{content:"!";font:600 16px system-ui;color:var(--warn);border:1px solid currentColor;width:19px;height:19px;display:grid;place-items:center;border-radius:50%}
 body[data-theme] #opRoot :is(.card,.panel)>header :is(.cn,.pnum),body[data-theme] #opRoot #v-dash .card>header .cn{background:none;border:0;box-shadow:none;color:var(--dim);font-weight:400;border-radius:0;padding:0;min-width:20px}
 </style>
+<style id="atelier-049">
+/* 049 / Workspace chrome, restrained translucent material only on toolbars. */
+body[data-theme] #opRoot .side{background:var(--bg1);box-shadow:none;border-right-color:var(--line2)}
+body[data-theme] #opRoot :is(.sideTop,.sideBot){background:none;border-color:var(--line)}
+body[data-theme] #opRoot .navGrp{background:none;box-shadow:none;color:var(--dim);padding-top:22px}
+body[data-theme] #opRoot .navItem{border-radius:5px;font-weight:550;padding:9px 10px}
+body[data-theme] #opRoot .navItem.on{background:color-mix(in srgb,var(--ac) 12%,var(--bg1));border-color:transparent;box-shadow:none}
+body[data-theme] #opRoot .navItem.on::before{box-shadow:none;width:2px;background:var(--ac)}
+body[data-theme] #opRoot .navItem .nc,body[data-theme] #opRoot .navItem.on .nc{border:0;background:none;color:var(--mut);padding:0 5px}
+body[data-theme] #opRoot .sideBot .meCard{background:none;border:0;box-shadow:none;padding:6px}
+body[data-theme] #opRoot :is(.top,.dock){background:color-mix(in srgb,var(--bg1) 93%,transparent);box-shadow:none;border-color:var(--line2);backdrop-filter:blur(16px)}
+body[data-theme] #opRoot .top :is(.clock,.dbStatus){background:none;border-color:transparent;padding-inline:4px}
+body[data-theme] #opRoot .gsearch input{border-radius:6px;background:var(--bg0);box-shadow:none}
+body[data-theme] #opRoot :is(.sideQuick,.top,.sideBot,.dock) :is(.ib,.fchip,.btn.ghost,.stepper button){background:transparent;box-shadow:none;border-color:var(--line2)}
+body[data-theme=aurora] #opRoot #newIntake{background:#c9d5b9;color:#20261c;border-color:#c9d5b9;box-shadow:none}
+body[data-theme] #opRoot .dock :is(.seg,.stepper,select){background:var(--bg0);box-shadow:none;border-radius:5px}
+body[data-theme] #opRoot .dock .seg button.on{background:var(--bg3);box-shadow:none;border-radius:4px}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
