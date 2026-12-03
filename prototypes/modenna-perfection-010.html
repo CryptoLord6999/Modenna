@@ -4061,7 +4061,10 @@ function l10CSS(html,d){
  if(!html||!Object.hasOwn(d,'layout'))return html;
  const c=d.layout;if(!l10Valid(c,d.modules))throw Error('Недопустимая композиция');
  // Fixed enum selectors only. Grid never reorders DOM or uses dense packing.
- let css='.cardScr{--mp-gap:'+c.gap+'px!important;gap:'+c.gap+'px!important}.cardScr.single{display:grid!important;grid-template-columns:minmax(0,1fr);align-content:start;grid-auto-flow:row;gap:'+c.gap+'px!important}.cardScr.single>.csSec{min-width:0;max-width:100%;grid-column:1/-1;overflow-wrap:anywhere}';
+ let css='.cardScr{--mp-gap:'+c.gap+'px!important;gap:'+c.gap+'px!important;min-inline-size:0;max-inline-size:100%}.cardScr.single{display:grid!important;grid-template-columns:minmax(0,1fr);align-content:start;grid-auto-flow:row;gap:'+c.gap+'px!important}.cardScr.single>.csSec{min-width:0;max-width:100%;grid-column:1/-1;overflow-wrap:anywhere}';
+ // Contain the intentionally oversize decorative ring inside its own cover.
+ // No clipping or fixed height is imposed on the section grid or text content.
+ css+='.cardScr .cover{min-inline-size:0;max-inline-size:100%;overflow:clip;overflow-clip-margin:0px}.cardScr .cover>*:not(.cvRing):not(.cvPhoto){min-inline-size:0;max-inline-size:100%}.cardScr .csSec>*,.cardScr .svRow>*,.cardScr .whyRow>*,.cardScr .chBtn>*,.cardScr .csRv>*{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}.cardScr .cvBody,.cardScr .cvBottom,.cardScr .cvMain,.cardScr .mpHybridNav,.cardScr .qrWrap,.cardScr .csChips,.cardScr .bkT{min-inline-size:0;max-inline-size:100%}.cardScr .csBtn,.cardScr .chBtn,.cardScr .csTm,.cardScr .mpHybridNav button{white-space:normal;overflow-wrap:anywhere;min-inline-size:0;max-inline-size:100%}.cardScr .qrWrap svg{display:block;max-inline-size:100%;height:auto}.cardScr .cvAva img,.cardScr .cvPhoto img{max-inline-size:100%}';
  if(c.columns===2&&c.half.length){
   const half=c.half.map(k=>'.cardScr.single>.csSec[data-sec="'+k+'"]').join(',');
   css+='@media(min-width:400px){.cardScr.single{grid-template-columns:repeat(2,minmax(0,1fr))}'+half+'{grid-column:auto}}';
@@ -4106,7 +4109,7 @@ function l10Bridge(token,mods,resume){
  const nodes=[...document.querySelectorAll('.csSec[data-sec],.cardScr[data-scr]:not([data-scr="single"])')];
  const keyOf=el=>el.dataset.sec||el.dataset.scr;
  const send=(kind,data)=>parent.postMessage({kind,token,...data},'*');
- const style=document.createElement('style');style.textContent='[data-l10-control]{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0 0 7px;min-width:0;max-width:100%;font:12px system-ui;color:#dce7f8}[data-l10-control] button{min-height:34px;background:#243344;color:#fff;border:1px solid #6db8ff;border-radius:6px;padding:5px 8px;font:inherit}[data-l10-control] button:disabled{opacity:.35}[data-l10-handle]{touch-action:none;cursor:grab}[data-l10-target]{outline:2px dashed #6db8ff!important;outline-offset:-2px}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='[data-l10-control]{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0 0 7px;min-width:0;max-width:100%;font:12px system-ui;color:#dce7f8}[data-l10-control] button{min-height:34px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;background:#243344;color:#fff;border:1px solid #6db8ff;border-radius:6px;padding:5px 8px;font:inherit}[data-l10-control] button:disabled{opacity:.35}[data-l10-handle]{touch-action:none;cursor:grab}[data-l10-target]{outline:2px dashed #6db8ff!important;outline-offset:-2px}';document.head.append(style);
  const clear=()=>nodes.forEach(n=>delete n.dataset.l10Target);
  for(const node of nodes){
   const key=keyOf(node),i=mods.indexOf(key);if(i<1)continue;
