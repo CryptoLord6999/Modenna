@@ -2303,10 +2303,10 @@ function seed(){
     settings:{theme:'aurora',ts:1,density:'normal',anim:1,sound:true,glow:true,period:30,slaHours:6,testFlow:false}
   };
 }
-let storageIssue='',storageLocked=false;
+let storageIssue='',storageLocked=false,storageBaseline=null;
 function loadDB(){
   try{
-    const raw=localStorage.getItem(DBKEY);
+    const raw=localStorage.getItem(DBKEY);storageBaseline=raw;
     if(raw){
       const d=JSON.parse(raw);
       if(d&&d.v==='2.4'&&Array.isArray(d.orders)){
@@ -2336,7 +2336,15 @@ let DB=loadDB();
 const S=()=>DB.settings;
 let storageDirty=false;
 function updateStorageStatus(){const el=$('#dbStatus');if(!el)return;el.textContent=storageIssue?'БД: не сохранена':'БД: локально · '+DB.orders.length;el.title=storageIssue||'Локальная БД · экспорт JSON в доке';el.style.color=storageIssue?'var(--warn)':'';}
-function flushDB(){if(!storageDirty)return;if(storageLocked){updateStorageStatus();return;}try{localStorage.setItem(DBKEY,JSON.stringify(DB));storageDirty=false;storageIssue='';}catch(e){storageIssue='Запись не удалась. Экспортируйте JSON перед закрытием.';console.warn(e)}updateStorageStatus();}
+/* Precision 035: optimistic conflict detection, no silent overwrite. */
+function storageConflict035(){storageLocked=true;storageIssue='База изменена в другой вкладке. Экспортируйте текущий черновик и перезагрузите страницу.';updateStorageStatus();}
+function writeDB035(raw){
+  if(storageLocked)throw new Error(storageIssue||'База защищена от записи');
+  if(localStorage.getItem(DBKEY)!==storageBaseline){storageConflict035();throw new Error(storageIssue);}
+  localStorage.setItem(DBKEY,raw);storageBaseline=raw;
+}
+function flushDB(){if(!storageDirty)return;if(storageLocked){updateStorageStatus();return;}try{writeDB035(JSON.stringify(DB));storageDirty=false;storageIssue='';}catch(e){if(!storageLocked)storageIssue='Запись не удалась. Экспортируйте JSON перед закрытием.';console.warn(e)}updateStorageStatus();}
+addEventListener('storage',e=>{if((e.key===DBKEY||e.key===null)&&e.newValue!==storageBaseline){storageConflict035();toast('База изменена в другой вкладке. Сохраните черновик через экспорт JSON и обновите страницу.','⚠️',null,9000);}});
 const scheduleSave=debounce(flushDB,250);
 const save=()=>{storageDirty=true;scheduleSave()};
 addEventListener('pagehide',flushDB);
@@ -5488,7 +5496,7 @@ function persistDesign032(o,list,design){
   try{
     o.designVersions032=list;
     if(design)Object.assign(o,designSnapshot032(design));
-    localStorage.setItem(DBKEY,JSON.stringify(DB));
+    writeDB035(JSON.stringify(DB));
   }catch(e){
     Object.assign(o,before);if(had)o.designVersions032=old;else delete o.designVersions032;
     throw new Error('Не удалось сохранить версию. Изменения отменены; проверьте свободное место.');
@@ -5910,12 +5918,14 @@ function validateRecovery(d){
 function recoverLocalJSON(raw){
   const next=validateRecovery(JSON.parse(raw));
   const old=localStorage.getItem(DBKEY);
+  if(old!==storageBaseline){storageConflict035();throw new Error(storageIssue);}
   const summary='Заказы: '+next.orders.length+' · лиды: '+next.leads.length+' · проводки: '+next.tx.length;
   if(!confirm('Восстановить локальную базу? '+summary+'\nТекущая база будет заменена, предыдущая сохранится в резерве. Страница перезагрузится.'))return false;
   if(localStorage.getItem(DBKEY)!==old)throw new Error('База изменена в другой вкладке. Повторите импорт.');
   const backup=storageLocked&&old!==null?old:JSON.stringify(DB);
   localStorage.setItem(RECOVERYKEY,backup);
-  localStorage.setItem(DBKEY,JSON.stringify(next));
+  const nextRaw=JSON.stringify(next);
+  localStorage.setItem(DBKEY,nextRaw);storageBaseline=nextRaw;
   storageDirty=false;storageLocked=true;
   location.reload();return true;
 }
