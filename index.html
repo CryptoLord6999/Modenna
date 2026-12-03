@@ -1728,6 +1728,15 @@ body[data-theme] #opRoot :is(#sideOpen,#sideClose,#logout,#notifBtn,#soundBtn,#s
 body[data-theme] #v-builder .screenNav .ib{font-family:system-ui;font-weight:500;min-width:40px;min-height:40px}
 body[data-theme] #opRoot :is(#sideOpen,#sideClose,#logout,#notifBtn,#soundBtn)::before{width:18px;height:18px}
 </style>
+<style id="signature-063">
+body[data-theme] :is(#opRoot,#clientRoot) :is(.seg,.devToggle){border-radius:6px;box-shadow:none;background:var(--bg0);padding:3px}
+body[data-theme] :is(#opRoot,#clientRoot) :is(.seg,.devToggle) button{border-radius:4px;box-shadow:none;line-height:1.4}
+body[data-theme] :is(#opRoot,#clientRoot) :is(.seg,.devToggle) button.on{background:var(--bg3);color:var(--ink);box-shadow:none}
+body[data-theme] #opRoot :is(input:not([type=checkbox]):not([type=range]),select,textarea){border-radius:5px;box-shadow:none}
+body[data-theme] #opRoot :is(input,textarea)::placeholder{color:var(--mut);opacity:.85}
+body[data-theme] #opRoot :is(.btn,.ib,.trChip,.viewChip):hover{transform:none}
+@media(max-width:980px){body[data-theme] #opRoot :is(.devToggle button,.screenNav .ib){min-height:44px}}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
