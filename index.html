@@ -2753,7 +2753,29 @@ const CARD_CSS=[
 '.cs.single .csT:first-child{margin-top:0}',
 '.cs.single .csSec{margin-bottom:calc(18px*var(--cts));display:flex;flex-direction:column;gap:calc(10px*var(--cts))}',
 '.cs.single .cover{padding-top:8px}',
-'.cs.single .cs.cover--half,.cs.single .cs.cover--split{min-height:calc(300px*var(--cts))}'
+'.cs.single .cs.cover--half,.cs.single .cs.cover--split{min-height:calc(300px*var(--cts))}', 
+/* Masterpiece 071: shared typography scale, no renderer or workflow changes. */
+".cardScr{font-size:calc(15px*var(--cts));line-height:1.6}",
+".cardScr p,.cardScr h4{margin:0}",
+".cardScr .csT{font:800 calc(21px*var(--cts))/1.2 Manrope,system-ui,sans-serif;letter-spacing:-.025em;text-transform:none;color:var(--cink);margin-top:calc(10px*var(--cts))}",
+".cardScr .csSub{font-size:calc(13px*var(--cts));line-height:1.5;opacity:.82}",
+".cardScr .cover h4{font:800 calc(28px*var(--cts))/1.14 Manrope,system-ui,sans-serif;letter-spacing:-.035em;text-wrap:balance}",
+".cardScr .cover--full h4{font-family:Unbounded,Manrope,system-ui,sans-serif;font-weight:700;font-size:calc(25px*var(--cts));letter-spacing:-.025em}",
+".cardScr .cover--half h4{font-size:calc(26px*var(--cts))}",
+".cardScr .cover--split h4{font-size:calc(21px*var(--cts));letter-spacing:-.025em}",
+".cardScr .cvRole{font-size:calc(14px*var(--cts));line-height:1.4;font-weight:700}",
+".cardScr .cvSlog{font-size:calc(15px*var(--cts));line-height:1.5;font-style:normal;text-wrap:pretty}",
+".cardScr .cvHint{font-size:calc(12px*var(--cts));line-height:1.35}",
+".cardScr .svRow{flex-wrap:wrap}",
+".cardScr .svRow b{font-size:calc(14px*var(--cts));line-height:1.4;min-width:0;flex:1 1 7em}",
+".cardScr .svRow .svP{font:700 calc(14px*var(--cts))/1.4 Manrope,system-ui,sans-serif;white-space:normal;max-width:100%;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}",
+".cardScr .whyRow,.cardScr .csRv p{font-size:calc(14px*var(--cts));line-height:1.6}",
+".cardScr .csRv small{font-size:calc(12px*var(--cts));line-height:1.4;opacity:.8}",
+".cardScr .csBtn,.cardScr .chBtn{font-size:calc(14px*var(--cts));line-height:1.35;min-width:0}",
+".cardScr select,.cardScr input{font-size:max(16px,calc(14px*var(--cts)));line-height:1.35}",
+".cardScr .csTm,.cardScr .bkMsg{font-size:calc(13px*var(--cts));line-height:1.4}",
+".cardScr .prBig{font-size:calc(36px*var(--cts));line-height:1.12;letter-spacing:-.035em}",
+".cardScr .qrUrl{font-size:calc(13px*var(--cts));line-height:1.45}"
 ].join('\n');
 safe(()=>{const st=document.createElement('style');st.id='card-css';st.textContent=CARD_CSS;document.head.appendChild(st)},'card-css');
 
