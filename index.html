@@ -1610,6 +1610,16 @@ body[data-theme] #clientRoot .secHead h2{font-family:Georgia,"Times New Roman",s
 body[data-theme] #clientRoot .carouselViewport{background:var(--bg1);border-color:var(--line2);box-shadow:none}
 @media(max-width:600px){body[data-theme] #clientRoot .hero h1{font-size:calc(clamp(36px,10.5vw,47px)*var(--ts))}body[data-theme] #clientRoot .heroStage{padding:16px 4px}}
 </style>
+<style id="atelier-055">
+/* 055 / Acceptance: focus, motion, overflow and contrast. */
+body[data-theme] :is(#opRoot,#clientRoot,#drawer,.mBox) :is(button,input,select,textarea,a):focus-visible{outline:2px solid var(--vio2);outline-offset:3px}
+body[data-theme] #opRoot .top .flowChip.on{border-color:var(--cyan);background:var(--bg2);color:var(--ink)}
+body[data-theme] :is(#opRoot,#clientRoot) :is(.btn,.ib):disabled{opacity:.5}
+body[data-theme] #opRoot :is(.view,.grid2,.builderGrid,.finGrid) > *{min-width:0}
+body[data-theme] #opRoot #v-dash .oMain{min-width:0}
+@media(prefers-reduced-motion:reduce){body[data-theme] :is(#opRoot,#clientRoot) :is(.btn,.ib,.navItem,.kpi){transition-duration:.01ms!important}}
+@media(forced-colors:active){body[data-theme] :is(#opRoot,#clientRoot) :is(.btn,.ib,.navItem){border:1px solid ButtonText}}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
