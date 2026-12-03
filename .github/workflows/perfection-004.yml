@@ -1,0 +1,43 @@
+name: Perfection 004 operator experience
+on:
+  push:
+    branches: [modenna-perfection]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  operator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify all previous tracked files unchanged
+        run: |
+          git merge-base --is-ancestor d961217c899f5f3e303d9870e190ada493297301 HEAD
+          git diff --exit-code --diff-filter=DMRTUXB d961217c899f5f3e303d9870e190ada493297301 HEAD
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Genesis 121 checks on 004
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tests/genesis_010.py").resolve()
+          src=p.read_text()
+          assert src.count("modenna-os-010.html")==1
+          src=src.replace("modenna-os-010.html","modenna-perfection-004.html")
+          src=src.replace('page.locator("#theme").click()', 'page.locator("#awSettings summary").click() if not page.locator("#awSettings").evaluate("(el)=>el.open") else None; page.locator("#theme").click()')
+          exec(compile(src,str(p),"exec"),{"__file__":str(p),"__name__":"__main__"})
+          PY
+      - name: Perfection 003 checks on 004
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tests/perfection_003.py").resolve()
+          src=p.read_text()
+          assert src.count("modenna-perfection-003.html")==1
+          src=src.replace("modenna-perfection-003.html","modenna-perfection-004.html").replace("KEY==='modenna-os-perfection-003'","KEY==='modenna-os-perfection-004'")
+          exec(compile(src,str(p),"exec"),{"__file__":str(p),"__name__":"__main__"})
+          PY
+      - run: python tests/perfection_004.py
