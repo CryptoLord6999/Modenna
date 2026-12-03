@@ -3960,9 +3960,18 @@ function standalone(d){
    +'</body></html>';
 }
 /* Precision 036: distinguish draft export from approved delivery. */
+/* Precision 037: approval tied to immutable card snapshot, not mutable status. */
+function approvedCurrent037(o){return !!(o&&o.status==='live'&&o.release037&&o.release037.card===JSON.stringify(cardFromOrder(o))&&Number.isFinite(o.release037.ts));}
+function lockBuilder037(o){
+  const stage=$('#v-builder .bStage'),col=$('#v-builder .bCol');if(!stage||!col||o.status!=='live')return;
+  col.inert=true;
+  const notice=document.createElement('div');notice.className='hintBox';notice.id='releaseNotice037';
+  const msg=document.createElement('span');msg.textContent=approvedCurrent037(o)?'Утверждённая версия · редактирование закрыто.':'Старая завершённая версия без подтверждённого снимка. Нужна повторная приёмка.';notice.append(msg);
+  const b=document.createElement('button');b.type='button';b.className='btn ghost sm';b.textContent='Открыть правки';b.onclick=()=>{if(confirm('Открыть черновик для правок? Для следующего выпуска потребуется повторный шлюз.'))moveOrder(o,'fix')};notice.append(b);stage.prepend(notice);
+}
 function exportOrder036(o){
   if(!o||!DB.orders.includes(o)||o.status==='cancelled')return false;
-  const ready=o.status==='live'&&!slopCheck(o).some(i=>!i.ok);
+  const ready=approvedCurrent037(o)&&!slopCheck(o).some(i=>!i.ok);
   if(!ready&&!confirm('Это черновик, не готовая продукция. Скачать HTML с пометкой ЧЕРНОВИК?'))return false;
   downloadCardHtml({...cardFromOrder(o),draft036:!ready},o.slug+(ready?'.html':'-draft.html'));return true;
 }
@@ -4952,6 +4961,7 @@ function renderGate(o){
 }
 function publishOrder(o){
   if(!o||!DB.orders.includes(o)||o.status==='cancelled'||o.status==='live'||slopCheck(o).some(i=>!i.ok)){toast('Локальный выпуск недоступен: проверьте статус и шлюз','⚠️');return false;}
+  o.release037={ts:Date.now(),card:JSON.stringify(cardFromOrder(o))};
   o.status='live';
   o.history.push({ts:Date.now(),txt:'Антислоп-шлюз пройден · Локальный выпуск (без размещения в интернете)'});
   ensureLive(o);commit();snd.ok();
@@ -5730,6 +5740,7 @@ function renderBuilder(){
   if(bp)bp.onclick=()=>openGate(o);
   const bc=$('#bCopy');if(bc)bc.onclick=()=>copyText('https://modenna.cards/'+o.slug);
   renderVersions032(o);
+  lockBuilder037(o);
 }
 function bPreview(){
   const o=bOrder();
