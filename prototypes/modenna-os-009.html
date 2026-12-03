@@ -2181,18 +2181,19 @@ function hyGate(o,d){
  return items;
 }
 function hyMigrate(x){
- if(x&&Object.hasOwn(x,'hybrid'))return validateDB(x);
+ if(x&&Object.hasOwn(x,'hybrid')){if(x.hybrid&&Object.keys(x.hybrid).length===3&&!Object.hasOwn(x.hybrid,'versions'))x={...x,hybrid:{...x.hybrid,versions:{}}};return validateDB(x);}
  const base=flMigrate(x);
- return validateDB({...base,hybrid:{version:1,designs:{},releases:{}}});
+ return validateDB({...base,hybrid:{version:1,designs:{},releases:{},versions:{}}});
 }
 function validateDB(x){
  if(!x||typeof x!=='object'||Array.isArray(x)||!Object.hasOwn(x,'hybrid'))throw Error('Некорректная база Genesis 009');
  const {hybrid:g,...base}=x;validateFactoryDB(base);
  const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
  const fail=()=>{throw Error('Некорректный дизайн или снимок выпуска')};
- if(!obj(g)||Object.keys(g).length!==3||g.version!==1||!obj(g.designs)||!obj(g.releases))fail();
+ if(!obj(g)||Object.keys(g).length!==4||g.version!==1||!obj(g.designs)||!obj(g.releases)||!obj(g.versions))fail();
  const orders=new Map(x.orders.map(o=>[o.id,o]));
- for(const [id,d] of Object.entries(g.designs)){const o=orders.get(id);if(!o||!hyValid(d,o))fail();}
+ for(const [id,d] of Object.entries(g.designs)){const o=orders.get(id);if(!o||!hyValid(d,o)||(o.stage>=4&&!Object.hasOwn(g.releases,id)))fail();}
+ for(const [id,vs] of Object.entries(g.versions)){const o=orders.get(id);if(!o||!Object.hasOwn(g.designs,id)||!Array.isArray(vs)||vs.length>5||!vs.every(v=>obj(v)&&Object.keys(v).length===2&&Number.isSafeInteger(v.at)&&v.at>0&&hyValid(v.design,o)))fail();}
  for(const [id,r] of Object.entries(g.releases)){
  const o=orders.get(id),d=g.designs[id];
  if(!o||o.stage<4||!d||!obj(r)||Object.keys(r).length!==2||!Number.isSafeInteger(r.at)||r.at<=0||typeof r.card!=='string'||r.card!==JSON.stringify(hyData(o,d))||hyGate(o,d).some(x=>!x.ok))fail();
@@ -2592,7 +2593,7 @@ function hyGatePanel(o){
  return card('Шлюз Masterpiece 074 · '+n+'/'+items.length,'<div class="hyGate">'+items.map(x=>'<div class="item"><div class="stretch">'+esc(x.t)+'</div><b class="'+(x.ok?'good':'bad')+'">'+(x.ok?'✓':'×')+'</b></div>').join('')+'</div><p class="hyNote">'+(r?'Утверждённый локальный снимок сохранён.':d?'Для выпуска обязательны этот шлюз, полная оплата и пять ручных проверок Genesis.':'Сначала сохраните макет в Studio. Старый выпуск без снимка не даёт права на боевой экспорт.')+'</p>');
 }
 function hyPreviewHTML(o,d){
- return HY074.standalone({...hyData(o,d),draft036:true}).replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; script-src &#39;unsafe-inline&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; connect-src &#39;none&#39;; form-action &#39;none&#39;; base-uri &#39;none&#39;">');
+ return HY074.standalone({...hyData(o,d),draft036:true}).replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]+>/,'').replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; script-src &#39;unsafe-inline&#39;; style-src &#39;unsafe-inline&#39;; img-src data:; connect-src &#39;none&#39;; form-action &#39;none&#39;; base-uri &#39;none&#39;">');
 }
 function hyPanel(o){
  const saved=db.hybrid.designs[o.id],d=saved||hyDefault(o),r=db.hybrid.releases[o.id],read=locked||o.stage>=4,max=HY074.TARIFFS[hyTariff(o)].max;
@@ -2603,18 +2604,21 @@ function hyPanel(o){
  const image='<label>Фото PNG/JPEG/WebP (до 280 КБ)<input type="file" data-hy-photo accept="image/png,image/jpeg,image/webp"></label><input type="hidden" name="photo" value="'+esc(d.photo)+'"><button type="button" data-hy="clearPhoto">Удалить фото из черновика формы</button><small data-hy-photo-status>'+(d.photo?'Фото сохранено':'Фото отсутствует')+'</small>';
  const editor=read?'<p class="hyNote">Редактирование недоступно после локального выпуска или при блокировке базы. Для старого заказа без снимка доступен только черновик.</p>':'<form class="hyFields" data-hy-form="design" data-id="'+esc(o.id)+'"><details open><summary>Контент и контакты</summary><div class="hyFields section">'+text+'</div></details><details><summary>Дизайн</summary><div class="hyFields section">'+styles+image+'</div></details><details><summary>Модули и отзывы</summary><div class="hyFields section">'+modules+reviews+'</div></details><button class="primary">Сохранить макет и обновить превью</button><p class="hyNote">Сохранение сбрасывает ручные проверки качества. Превью показывает сохранённый макет.</p></form>';
  const preview='<iframe class="hyPreview" title="Интерактивное превью Masterpiece 074" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer" srcdoc="'+esc(hyPreviewHTML(o,d))+'"></iframe><div class="row">'+hyBtn('HTML черновик','draft',o.id,locked)+hyBtn('HTML утверждённый','release',o.id,locked||!r)+hyBtn('vCard','vcard',o.id,locked||!r)+'</div><p class="hyNote">Превью изолировано, внешние действия отключены. Утверждённый HTML использует оригинальный runtime, контакты, vCard и QR. Онлайн-публикация не подключена.</p>';
- return '<div class="hyStudio">'+card('Конструктор · Masterpiece 074',editor)+card('Интерактивное превью',preview)+'</div>'+hyGatePanel(o);
+ return '<div class="hyStudio">'+card('Конструктор · Masterpiece 074',editor)+card('Интерактивное превью',preview)+'</div>'+hyVersionsPanel(o)+hyGatePanel(o);
 }
+function hyVersionsPanel(o){const list=db.hybrid.versions[o.id]||[];return card('История оформления',list.map((v,i)=>'<div class="item"><div class="stretch"><b>'+esc(HY074.THEMES[v.design.theme].name)+'</b><br><small>'+esc(new Date(v.at).toLocaleString('ru-RU'))+'</small></div><button type="button" data-hy="restoreVersion" data-id="'+esc(o.id)+'" data-index="'+i+'" '+(locked||o.stage>=4?'disabled':'')+'>Восстановить</button></div>').join('')+'<p class="hyNote">До 5 предыдущих макетов. Восстановление меняет оформление и контент Studio, не профиль заказа; проверки сбрасываются. Выпущенный макет неизменяем.</p>')}
+function hyArchive(o){const prev=db.hybrid.designs[o.id];if(prev)db.hybrid.versions[o.id]=[{at:Date.now(),design:clone(prev)},...(db.hybrid.versions[o.id]||[])].slice(0,5)}
+function hyRestore(id,i){const o=find(id),v=db.hybrid.versions[id]?.[i];if(locked||!o||selected!==id||o.stage>=4||!Number.isInteger(i)||!v||!hyValid(v.design,o))return false;if(!confirm('Восстановить прежний макет? Проверки качества будут сброшены.'))return false;hyArchive(o);db.hybrid.designs[id]=clone(v.design);o.checks=checks.map(()=>false);return act('Восстановлен предыдущий макет; проверки сброшены',id)}
 function hyDownload(name,content,type){try{const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);return true}catch{return false}}
 function hyExport(id,mode){
  const o=find(id);if(!o||locked)return false;const r=db.hybrid.releases[id],d=db.hybrid.designs[id]||hyDefault(o);
- if(mode!=='draft'&&(!r||o.stage<4))return false;
+ if(mode!=='draft'&&(!r||o.stage<4||r.card!==JSON.stringify(hyData(o,d))))return false;
  const data=mode==='draft'?{...hyData(o,d),draft036:true}:{...JSON.parse(r.card),draft036:false};
  return mode==='vcard'?{name:id+'.vcf',body:HY074.vcardText(data),type:'text/vcard;charset=utf-8'}:{name:id+(mode==='draft'?'-draft':'')+'.html',body:HY074.standalone(data),type:'text/html;charset=utf-8'};
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hy]');if(!b)return;const mode=b.dataset.hy;
  if(mode==='clearPhoto'){const f=b.closest('form');if(f){f.elements.photo.value='';f.querySelector('[data-hy-photo]').value='';f.querySelector('[data-hy-photo-status]').textContent='Фото будет удалено при сохранении'}return}
- if(!['draft','release','vcard'].includes(mode))return;const x=hyExport(b.dataset.id,mode);if(!x)return toast('Экспорт недоступен: нужен утверждённый снимок или разблокированная база');if(hyDownload(x.name,x.body,x.type))toast('Запрошена выгрузка '+x.name);else toast('Не удалось начать выгрузку');
+ if(mode==='restoreVersion')return hyRestore(b.dataset.id,Number(b.dataset.index));if(!['draft','release','vcard'].includes(mode))return;const x=hyExport(b.dataset.id,mode);if(!x)return toast('Экспорт недоступен: нужен утверждённый снимок или разблокированная база');if(hyDownload(x.name,x.body,x.type))toast('Запрошена выгрузка '+x.name);else toast('Не удалось начать выгрузку');
 });
 document.addEventListener('change',e=>{
  const input=e.target;if(!input.hasAttribute?.('data-hy-photo'))return;const f=input.closest('form'),file=input.files?.[0];if(!f||!file)return;
@@ -2629,7 +2633,7 @@ document.addEventListener('submit',e=>{
  for(const k of ['theme','accent','trans','cover','photo'])d[k]=String(v[k]||'');d.grain=v.grain==='on';d.glow=v.glow==='on';
  d.modules=String(v.modules||'').split(',').map(x=>x.trim()).filter(Boolean);d.reviews=[0,1].map(i=>({n:String(v['rn'+i]||'').trim(),t:String(v['rt'+i]||'').trim()}));
  const next={...o,format:v.format,contact:String(v.ch1||'').trim()};if(!Object.hasOwn(hyFormats,next.format)||next.contact.length>100||!hyValid(d,next))return toast('Некорректные параметры, фото или модули тарифа');
- o.format=next.format;o.contact=next.contact;o.checks=checks.map(()=>false);db.hybrid.designs[o.id]=d;act('Макет Masterpiece сохранён; проверки сброшены',o.id);
+ hyArchive(o);o.format=next.format;o.contact=next.contact;o.checks=checks.map(()=>false);db.hybrid.designs[o.id]=d;act('Макет Masterpiece сохранён; проверки сброшены',o.id);
 });
 
 $('#clock').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});render();
