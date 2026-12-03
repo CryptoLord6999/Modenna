@@ -1505,6 +1505,17 @@ body[data-theme] :is(#opRoot,#clientRoot) :is(.btn,.ib,.fchip,.viewChip,.modeBtn
 body[data-theme=aurora] :is(#opRoot,#clientRoot) .btn:not(.ghost):not(.line){background:#c9d5b9;color:#20261c;border-color:#c9d5b9;box-shadow:none}
 body[data-theme] :is(#opRoot,#clientRoot) :is(.btn.ghost,.btn.line,.ib){background:transparent;box-shadow:none}
 </style>
+<style id="atelier-047">
+/* 047 / Editorial type, proportion and hierarchy. */
+body[data-theme] #opRoot .vhead h2,body[data-theme] #opRoot #v-dash .vhead h2{font-size:calc(clamp(29px,3vw,42px)*var(--ts));font-weight:550;letter-spacing:-.055em;line-height:1.13}
+body[data-theme] #opRoot :is(.card,.panel)>header h3,body[data-theme] #opRoot #v-dash .card>header h3{font-weight:600;letter-spacing:-.025em;font-size:calc(16px*var(--ts))}
+body[data-theme] #opRoot :is(.kl,.navGrp,.dG>label,.subHead,.dSec){text-transform:none;letter-spacing:.025em;font-weight:550}
+body[data-theme] #opRoot :is(.kpi b,.amt){font-weight:530;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+body[data-theme] :is(#opRoot,#clientRoot) .logo{gap:0;letter-spacing:-.065em;font-size:21px}
+body[data-theme] :is(#opRoot,#clientRoot) .logo span{font-weight:inherit}
+body[data-theme] :is(#opRoot,#clientRoot) .logo small{margin-left:10px;letter-spacing:.04em}
+body[data-theme] :is(#opRoot,#clientRoot) .logo::before{display:none}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
