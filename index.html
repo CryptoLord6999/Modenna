@@ -2346,7 +2346,9 @@ function writeDB035(raw){
 function flushDB(){if(!storageDirty)return;if(storageLocked){updateStorageStatus();return;}try{writeDB035(JSON.stringify(DB));storageDirty=false;storageIssue='';}catch(e){if(!storageLocked)storageIssue='Запись не удалась. Экспортируйте JSON перед закрытием.';console.warn(e)}updateStorageStatus();}
 addEventListener('storage',e=>{if((e.key===DBKEY||e.key===null)&&e.newValue!==storageBaseline){storageConflict035();toast('База изменена в другой вкладке. Сохраните черновик через экспорт JSON и обновите страницу.','⚠️',null,9000);}});
 const scheduleSave=debounce(flushDB,250);
-const save=()=>{storageDirty=true;scheduleSave()};
+/* Precision 038: inactive subscriptions for absent/cancelled orders; ledger unchanged. */
+function reconcileSubs038(){let changed=false;for(const sub of DB.subs){if(sub.active&&!DB.orders.some(o=>o.no===sub.orderNo&&o.status!=='cancelled')){sub.active=false;changed=true}}return changed;}
+const save=()=>{reconcileSubs038();storageDirty=true;scheduleSave()};
 addEventListener('pagehide',flushDB);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDB()});
 
@@ -5418,7 +5420,7 @@ function renderFinance(){
   });
   $$('#v-finance [data-sub]').forEach(t=>t.onchange=()=>{
     const s=DB.subs.find(x=>x.orderNo===t.dataset.sub);
-    if(s){s.active=t.checked;commit();toast('Подписка '+s.orderNo+(s.active?' активна':' на паузе'),'∞')}
+    if(s){if(t.checked&&!DB.orders.some(o=>o.no===s.orderNo&&o.status!=='cancelled')){t.checked=false;toast('Нельзя активировать подписку отменённого или отсутствующего заказа','⚠️');return;}s.active=t.checked;commit();toast('Подписка '+s.orderNo+(s.active?' активна':' на паузе'),'∞')}
   });
   $('#csvBtn').onclick=()=>{
     const rows=[['date','type','cat','note','amount']].concat(tx.map(t=>[dtf(t.ts),t.type,t.cat,'"'+String(t.note).replace(/"/g,'""')+'"',t.amount]));
@@ -5959,6 +5961,7 @@ function initRecovery031(){
   file.onchange=async()=>{const f=file.files&&file.files[0];if(!f)return;try{if(f.size>5*1024*1024)throw new Error('Файл больше 5 МБ.');recoverLocalJSON(await f.text());}catch(e){toast('Импорт не выполнен: '+esc(e.message),'⚠️',null,7000);}finally{file.value='';}};
 }
 safe(initRecovery031,'recovery-031');
+safe(()=>{if(reconcileSubs038())save()},'finance-038');
 safe(initKeys,'keys');
 safe(refreshBadges,'badges');
 safe(syncLikes,'likes');
