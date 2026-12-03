@@ -1761,6 +1761,12 @@ body[data-theme] #clientRoot .ctaBox h2{font-family:Georgia,"Times New Roman",se
 body[data-theme] #opRoot :is(#sigMore060,#studioTabs061 button){border-radius:var(--sig-control-radius);min-height:var(--sig-control-min)}
 body[data-theme] #opRoot :is(#sigTools060,#studioTabs061){border-color:var(--sig-edge);background:var(--sig-surface)}
 </style>
+<style id="signature-068">
+/* Preserve focus visibility on new controls, even in compact mobile mode. */
+body[data-theme] #opRoot :is(#sigMore060,#studioTabs061 button):focus-visible{outline:2px solid var(--vio2);outline-offset:2px}
+body[data-theme] #opRoot #sigTools060 :is(button,input):focus-visible{outline:2px solid var(--vio2);outline-offset:2px}
+@media(forced-colors:active){body[data-theme] #studioTabs061 button[aria-pressed=true]{border:2px solid ButtonText}}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
@@ -1793,7 +1799,7 @@ body[data-theme] #opRoot :is(#sigTools060,#studioTabs061){border-color:var(--sig
     <div class="heroCopy">
       <span class="kicker rev">Студия цифровых визиток</span>
       <h1 class="rev" style="transition-delay:.06s">Визитка, с которой начинается знакомство.</h1>
-      <p class="lead rev" style="transition-delay:.12s">Имя, услуги, портфолио контактов и запрос записи — в одном интерактивном HTML. Сейчас доступна демонстрация конструктора; размещение по постоянной ссылке ещё не подключено.</p>
+      <p class="lead rev" style="transition-delay:.12s">Имя, услуги, контакты и запрос записи — в одном интерактивном HTML. Сейчас доступна демонстрация конструктора; размещение по постоянной ссылке ещё не подключено.</p>
       <div class="heroPrice rev" style="transition-delay:.18s">
         <span>Плановые тарифы от 5 900 ₽</span><span>Примерка до заказа</span><span>Демо-версия</span>
       </div>
@@ -2071,7 +2077,7 @@ body[data-theme] #opRoot :is(#sigTools060,#studioTabs061){border-color:var(--sig
       <h2>Представьте себя по-новому</h2>
       <p>Примерьте визитку на себя, отметьте понравившиеся примеры и заполните пять пунктов — оператор соберёт остальное.</p>
       <div class="ctaBtns">
-        <a class="btn" href="#tryon">✨ Примерь на себя</a>
+        <a class="btn" href="#tryon">Примерить на себя</a>
         <button class="btn ghost" type="button" data-page="brief">Заполнить бриф</button>
       </div>
     </div>
@@ -5911,7 +5917,7 @@ function studioTabs061(o){
   const v=$('#v-builder'),grid=$('.builderGrid',v);if(!grid)return;
   if(studioOrder061!==o.id){studioOrder061=o.id;studioMode061='edit';}
   const bar=document.createElement('div');bar.id='studioTabs061';bar.setAttribute('role','group');bar.setAttribute('aria-label','Рабочая область студии');
-  for(const [key,label] of [['edit','Редактор'],['preview','Предпросмотр']]){const b=document.createElement('button');b.type='button';b.dataset.studio061=key;b.textContent=label;b.setAttribute('aria-pressed',String(studioMode061===key));b.onclick=()=>{studioMode061=key;v.dataset.studio061=key;bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(matchMedia('(max-width: 980px)').matches)window.scrollTo({top:0,behavior:'instant'});};bar.append(b);}
+  for(const [key,label] of [['edit','Редактор'],['preview','Предпросмотр']]){const b=document.createElement('button');b.type='button';b.dataset.studio061=key;b.textContent=label;b.setAttribute('aria-pressed',String(studioMode061===key));b.onclick=()=>{studioMode061=key;v.dataset.studio061=key;bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(matchMedia('(max-width: 980px)').matches){const header=$('#opRoot .top');const target=key==='preview'?Math.max(0,window.scrollY+bar.getBoundingClientRect().top-(header?.offsetHeight||76)-8):0;window.scrollTo({top:target,behavior:'instant'});}};bar.append(b);}
   v.dataset.studio061=studioMode061;v.insertBefore(bar,grid);
 }
 function renderBuilder(){
