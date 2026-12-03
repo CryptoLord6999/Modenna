@@ -27,6 +27,12 @@ try:
         page.wait_for_function("typeof l11Recover==='function' && !!db")
         page.evaluate("localStorage.setItem(KEY,JSON.stringify(db))")
         old=page.evaluate("localStorage.getItem(KEY)")
+        # The fixture write is external to the running 011 instance.
+        # Verify its conflict guard before loading the committed fixture normally.
+        check(page.evaluate("localStorage.getItem(KEY)!==expectedRaw&&!l11Guard(find('MDN-0751'),l11Get(find('MDN-0751')))"),"011 rejects external fixture write")
+        page.reload()
+        page.wait_for_function("typeof l11Recover==='function' && !!db")
+        check(page.evaluate("!locked&&expectedRaw===localStorage.getItem(KEY)"),"011 committed fixture loaded normally")
         page.evaluate("go('studio');openOrder('MDN-0751')")
         page.locator("[data-l7-toggle]").click()
         page.locator("[data-l7-field=theme]").select_option("noir")
