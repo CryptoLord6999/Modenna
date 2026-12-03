@@ -1737,6 +1737,12 @@ body[data-theme] #opRoot :is(input,textarea)::placeholder{color:var(--mut);opaci
 body[data-theme] #opRoot :is(.btn,.ib,.trChip,.viewChip):hover{transform:none}
 @media(max-width:980px){body[data-theme] #opRoot :is(.devToggle button,.screenNav .ib){min-height:44px}}
 </style>
+<style id="signature-064">
+/* Calm UI transitions; the customer card transition engine is deliberately untouched. */
+body[data-theme] #opRoot :is(.btn,.ib,.navItem,.oCard,.kpi,.trChip,.viewChip){transition-property:background-color,border-color,color,opacity;transition-duration:calc(150ms*var(--anim));transition-timing-function:ease-out}
+body[data-theme] #clientRoot .rev{transition-duration:calc(320ms*var(--anim));transition-timing-function:ease-out}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body[data-theme] #clientRoot .rev{opacity:1;transform:none;transition:none!important}body[data-theme] #opRoot :is(.btn,.ib,.navItem,.oCard,.kpi,.trChip,.viewChip){transition:none!important}}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
