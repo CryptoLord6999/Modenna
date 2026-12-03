@@ -34,7 +34,7 @@ try:
                 prefix=f"{engine} {width}"
                 expect(p.locator("[data-study-button=continuum]")).to_have_attribute("aria-pressed","true")
                 check(p.locator(".wall").count()==3,prefix+" three physical sample planes")
-                check(p.locator("#roomScene").get_attribute("data-projection")=="pinhole" and p.locator(".back").evaluate("(e)=>getComputedStyle(e).transform.startsWith('matrix3d(')"),prefix+" real projected plane geometry")
+                check(p.locator("#roomScene").get_attribute("data-projection")=="pinhole" and p.locator(".wall.left").evaluate("(e)=>!new DOMMatrix(getComputedStyle(e).transform).is2D"),prefix+" real projected plane geometry")
                 check(p.locator(".wall.left").evaluate("(e)=>getComputedStyle(e).transform!=='none'"),prefix+" wall geometry")
                 for mode in ("continuum","glass","room"):
                     p.locator(f"[data-study-button={mode}]").click()

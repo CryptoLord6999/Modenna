@@ -1,0 +1,2 @@
+# Reference Lab 001 test serialization correction
+Run 47168071680 stopped at the first Chromium assertion. The front-facing back plane at zero yaw is an affine projection, so computed CSS may serialize it as matrix(), not matrix3d(). Check the angled side plane via DOMMatrix.is2D instead. Preserve the actual pixel tests for all faces and angle-change checks. No application changes.
