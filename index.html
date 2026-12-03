@@ -3953,10 +3953,18 @@ function standalone(d){
    +'.dots button.on{width:22px;background:linear-gradient(90deg,#7c5cff,#ff4d8d)}'
    +STAND_TRANS_CSS
    +'</style></head><body>'
+   +(d.draft036?'<div role="status" style="position:fixed;z-index:9999;top:0;left:0;right:0;text-align:center;padding:5px;background:#a65c00;color:white;font:700 12px system-ui;pointer-events:none">ЧЕРНОВИК · НЕ ДЛЯ ВЫПУСКА</div>':'')
    +'<div class="wrap"><div class="vp" data-trans="'+tr+'" data-book-to="'+esc(bookTo?.href||'')+'" data-book-kind="'+esc(bookTo?.kind||'')+'"><div class="tr">'+card.html+'</div></div>'+dots+'</div>'
    +'<a id="vcardLink" download="contact.vcf" href="'+vcHref+'" hidden></a>'
    +'<script>('+standaloneRuntime.toString()+')();<\/script>'
    +'</body></html>';
+}
+/* Precision 036: distinguish draft export from approved delivery. */
+function exportOrder036(o){
+  if(!o||!DB.orders.includes(o)||o.status==='cancelled')return false;
+  const ready=o.status==='live'&&!slopCheck(o).some(i=>!i.ok);
+  if(!ready&&!confirm('Это черновик, не готовая продукция. Скачать HTML с пометкой ЧЕРНОВИК?'))return false;
+  downloadCardHtml({...cardFromOrder(o),draft036:!ready},o.slug+(ready?'.html':'-draft.html'));return true;
 }
 function downloadCardHtml(d,filename){
   let html='';
@@ -5269,7 +5277,7 @@ function fillDrawer(id){
     const b=e.target.closest('[data-act]');if(!b)return;
     const act=b.dataset.act;
     if(act==='builder'){UI.builderId=o.id;closeDrawer();setView('builder')}
-    if(act==='html'){downloadCardHtml(cardFromOrder(o),o.slug+'.html')}
+    if(act==='html'){exportOrder036(o)}
     if(act==='publish'){openGate(o)}
     if(act==='show')openShow(renderCard(card),{name:o.no+' · '+o.name,orders:1,leads:DB.leads.filter(l=>l.orderNo===o.no).length,order:o});
     if(act==='pay'){
@@ -5715,7 +5723,7 @@ function renderBuilder(){
   $('#bGrain').onchange=e=>{o.grain=e.target.checked;bPreview();save()};
   $('#bGlow').onchange=e=>{o.glow=e.target.checked;bPreview();save()};
   $$('#v-builder [data-bfmt]').forEach(b=>b.onclick=()=>{o.fmt=b.dataset.bfmt;commit(false);renderBuilder()});
-  $('#bHtml').onclick=()=>downloadCardHtml(cardFromOrder(o),o.slug+'.html');
+  $('#bHtml').onclick=()=>exportOrder036(o);
   $('#bJson').onclick=()=>{download(o.no+'.json',JSON.stringify(cardFromOrder(o),null,2));toast('JSON сборки скачан','⬇')};
   $('#bShow').onclick=()=>openShow(bCard,{name:o.no+' · '+o.name,orders:1,leads:DB.leads.filter(l=>l.orderNo===o.no).length,order:o});
   const bp=$('#bPublish');
