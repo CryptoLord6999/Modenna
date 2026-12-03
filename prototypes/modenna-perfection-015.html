@@ -778,6 +778,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!
 document.addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'){e.preventDefault();if($('#spPalette').open)spClose();else spOpen();return}
  if(!$('#spPalette').open)return;
+ // Explicit Escape handling: WebKit may consume Escape in a search field
+ // without dispatching the native dialog cancel event.
+ if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();spClose();return}
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();spMove(e.key==='ArrowDown'?1:-1)}
  else if(e.key==='Enter'&&e.target===$('#spQuery')){e.preventDefault();spChoose(spIndex)}
 });
