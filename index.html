@@ -4497,11 +4497,18 @@ function renderBriefLikes(){
     ?DB.likes.map(i=>'<span class="likeChip">♥ '+esc(DEMOS[i]?DEMOS[i].niche:'')+'<button type="button" data-unlike="'+i+'" aria-label="Убрать">✕</button></span>').join('')
     :'<span class="chip">ничего не отмечено</span>';
 }
+/* Precision 042: honest readiness and validation of client brief. */
+function briefChecks042(){
+  const v=id=>$('#'+id).value.trim();
+  return [{ok:v('bName').length>=2,label:'Имя от 2 символов'},{ok:v('bRole').length>=2,label:'Род деятельности'},{ok:!!parseCh(v('bCh1'))?.href,label:'Корректный канал связи'},{ok:!!v('bS1'),label:'Первая услуга'},{ok:v('bAbout').length>=40,label:'Описание от 40 символов'}];
+}
 function bfProgress(){
   const el=$('#bfCount');if(!el)return;
-  const filled=BF5.filter(id=>$('#'+id).value.trim()).length;
+  const fields=briefChecks042();
+  const filled=fields.filter(x=>x.ok).length;
   el.textContent=filled+' из 5';
-  const pct=Math.round((filled/5)*80+(DB.likes.length?10:0)+10);
+  el.title=fields.filter(x=>!x.ok).map(x=>x.label).join(' · ')||'Основные поля заполнены';
+  const pct=filled*20;
   $('#bfProg').style.width=pct+'%';$('#bfPct').textContent=pct+'%';
 }
 function initBrief(){
@@ -4526,12 +4533,15 @@ function initBrief(){
   };
   $('#bfSubmit').onclick=()=>{
     const name=$('#bName').value.trim(),ch1=$('#bCh1').value.trim();
-    if(!name||!ch1){
-      toast('Заполните обязательные поля: Имя и Канал связи 1','⚠️');
+    if(name.length<2||!parseCh(ch1)?.href){
+      toast('Укажите имя от 2 символов и корректный канал связи','⚠️');
       const step=$('#bName').closest('.cfStep');if(step)step.scrollIntoView({behavior:'smooth',block:'center'});
-      (!name?$('#bName'):$('#bCh1')).focus();
+      (name.length<2?$('#bName'):$('#bCh1')).focus();
       return;
     }
+    const secondary=$('#bCh2').value.trim(),link=$('#bLink').value.trim();
+    if(secondary&&!parseCh(secondary)?.href){toast('Исправьте второй канал связи или оставьте его пустым','⚠️');$('#bCh2').focus();return;}
+    if(link&&!safeHttp(link)){toast('Укажите полный HTTP(S)-адрес сайта или оставьте поле пустым','⚠️');$('#bLink').focus();return;}
     const now=Date.now(),no='MDN-'+(DB.seq++);
     const o={id:'o'+now,no:no,name:name,role:$('#bRole').value.trim(),city:'',slogan:'',
       s1:$('#bS1').value.trim(),p1:0,s2:'',p2:0,ch1:ch1,ch2:$('#bCh2').value.trim(),
