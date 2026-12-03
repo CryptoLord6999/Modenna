@@ -1620,6 +1620,31 @@ body[data-theme] #opRoot #v-dash .oMain{min-width:0}
 @media(prefers-reduced-motion:reduce){body[data-theme] :is(#opRoot,#clientRoot) :is(.btn,.ib,.navItem,.kpi){transition-duration:.01ms!important}}
 @media(forced-colors:active){body[data-theme] :is(#opRoot,#clientRoot) :is(.btn,.ib,.navItem){border:1px solid ButtonText}}
 </style>
+<style id="atelier-056">
+/* 056 / Quiet workspace controls. Preserve labels, actions and original DOM. */
+body[data-theme] #opRoot .sideQuick{gap:6px;align-items:center}
+body[data-theme] #opRoot .sideQuick :is(#qBoard,#qClient){font-size:0;gap:0;min-height:34px;padding-inline:12px}
+body[data-theme] #opRoot #qBoard::after{content:"Совет" / "";font-size:12px;font-weight:550}
+body[data-theme] #opRoot #qClient::after{content:"Клиент" / "";font-size:12px;font-weight:550}
+body[data-theme] #opRoot #opNav .navItem{gap:9px;min-height:42px}
+body[data-theme] #opRoot #opNav .navItem:hover{transform:none}
+body[data-theme] #opRoot #opNav .navItem .ni::before{width:18px;height:18px}
+body[data-theme] #opRoot .top .notifBtn b{font:550 12px var(--fu);font-variant-numeric:tabular-nums;color:var(--ink)}
+body[data-theme] #opRoot :is(.top,.sideTop,.sideBot) .ib:hover{transform:none;box-shadow:none;background:var(--bg2)}
+@supports ((mask-image:url("x")) or (-webkit-mask-image:url("x"))){
+body[data-theme] #opRoot :is(#sideOpen,#sideClose,#soundBtn,#notifBtn,#logout){font-size:0}
+body[data-theme] #opRoot :is(#sideOpen,#sideClose,#soundBtn,#notifBtn,#logout)::before{content:"";display:block;flex:none;width:17px;height:17px;background:currentColor;mask:var(--atelier-tool) center/contain no-repeat;-webkit-mask:var(--atelier-tool) center/contain no-repeat;pointer-events:none}
+body[data-theme] #opRoot #sideOpen{--atelier-tool:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E")}
+body[data-theme] #opRoot #sideClose{--atelier-tool:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E")}
+body[data-theme] #opRoot #soundBtn{--atelier-tool:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6'/%3E%3C/svg%3E")}
+body[data-theme] #opRoot #soundBtn.on{--atelier-tool:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12'/%3E%3C/svg%3E")}
+body[data-theme] #opRoot #notifBtn{--atelier-tool:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4'/%3E%3C/svg%3E")}
+body[data-theme] #opRoot #logout{--atelier-tool:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4H4v16h6m-2-8h13m-4-4 4 4-4 4'/%3E%3C/svg%3E")}
+body[data-theme] #opRoot #soundBtn span{font-size:11.5px;font-weight:550}
+@media(forced-colors:active){body[data-theme] #opRoot :is(#sideOpen,#sideClose,#soundBtn,#notifBtn,#logout)::before{background:ButtonText;forced-color-adjust:none}}
+}
+@media(max-width:660px){body[data-theme] #opRoot :is(#sideOpen,#sideClose,#soundBtn,#notifBtn){min-height:44px;min-width:44px}body[data-theme] #opRoot .sideQuick :is(#qBoard,#qClient){min-height:44px}body[data-theme] #opRoot #opNav .navItem{min-height:44px}}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
