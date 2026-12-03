@@ -5585,6 +5585,26 @@ function applyRecipe041(o,key){
   if(!confirm('Применить '+label+'? Текущий дизайн сохранится в истории.'+(!saved&&list.length===LIMIT032?' Самый старый снимок будет заменён.':'')))return false;
   persistDesign032(o,saved?list:[{ts:Date.now(),design:current},...list].slice(0,LIMIT032),design);return true;
 }
+/* Precision 043: operator-confirmed production plan from supplied facts. */
+function suggestedModules043(o){
+  const text=x=>String(x||'').trim(),channels=[parseCh(o.ch1),parseCh(o.ch2)],m=['cover'];
+  if(text(o.about).length>=40)m.push('about');
+  if(text(o.s1))m.push('services');
+  if(channels.some(c=>c?.href))m.push('contacts');
+  if(text(o.s1)&&channels.some(c=>c&&['phone','email','telegram'].includes(c.kind)))m.push('book');
+  if(text(o.slogan)||text(o.about))m.push('why');
+  if((o.reviews||[]).some(r=>r&&text(r.n)&&text(r.t)))m.push('reviews');
+  if(text(o.promo).length>=10)m.push('promo');
+  return m.slice(0,TARIFFS[o.tariff].max);
+}
+function renderPlan043(o){
+  const col=$('#v-builder .bCol');if(!col||['live','cancelled'].includes(o.status))return;
+  const panel=document.createElement('div');panel.className='panel';panel.id='plan043';
+  panel.innerHTML='<header><span class="pnum">AUTO</span><h3>Комплект по брифу</h3></header><div class="cBody"><p class="cvNote"></p><button class="btn ghost sm" type="button">Предложить комплект</button></div>';
+  panel.querySelector('p').textContent='Рекомендации основаны только на заполненных полях. QR не добавляется автоматически, пока онлайн-размещение не подключено.';
+  panel.querySelector('button').onclick=()=>{const mods=suggestedModules043(o);if(JSON.stringify(mods)===JSON.stringify(o.modules)){toast('Рекомендуемый комплект уже применён','✓');return;}const before=designSnapshot032(o),next={...before,modules:mods},list=designList032(o),saved=list.some(v=>JSON.stringify(v.design)===JSON.stringify(before));try{if(!validDesign032(before,o)||!validDesign032(next,o))throw new Error('Сначала исправьте несовместимое оформление.');if(!confirm('Предлагаемый комплект: '+mods.map(m=>MODS[m].t).join(' → ')+'. Применить? Предыдущий комплект сохранится в истории.'+(!saved&&list.length===LIMIT032?' Старейшая версия будет заменена.':'')))return;persistDesign032(o,saved?list:[{ts:Date.now(),design:before},...list].slice(0,LIMIT032),next);renderBuilder();toast('Комплект применён · предыдущий сохранён','✓');}catch(e){toast(esc(e.message),'⚠️');}};
+  col.prepend(panel);
+}
 function renderRecipes041(o){
   const col=$('#v-builder .bCol');if(!col||['live','cancelled'].includes(o.status))return;
   const panel=document.createElement('div');panel.className='panel';panel.id='recipes041';
@@ -5781,6 +5801,7 @@ function renderBuilder(){
   const bc=$('#bCopy');if(bc)bc.onclick=()=>copyText('https://modenna.cards/'+o.slug);
   renderVersions032(o);
   renderRecipes041(o);
+  renderPlan043(o);
   lockBuilder037(o);
 }
 function bPreview(){
