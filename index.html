@@ -5440,6 +5440,65 @@ function contentPanelHtml(o){
    +'<p class="cvNote">Решение совета 7/7: выдуманные отзывы запрещены. Пусто → раздел покажет честную заглушку, а шлюз не пропустит публикацию, пока не добавите реальный отзыв или не отключите модуль.</p>'
    +'</div></div>';
 }
+/* Precision 032 — per-order design checkpoints */
+const DESIGN032=['theme','accent','ts','radius','grain','glow','trans','cover','photo','modules','fmt'];
+const LIMIT032=5;
+function designSnapshot032(o){return Object.fromEntries(DESIGN032.map(k=>[k,k==='modules'?o[k].slice():o[k]]))}
+function validDesign032(d,o){
+  const own=(m,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(m,k);
+  return !!d&&own(THEMES,d.theme)&&own(ACCENTS,d.accent)&&own(TRANS,d.trans)&&own(COVERS,d.cover)&&
+    ['swipe','single'].includes(d.fmt)&&Number.isFinite(d.ts)&&d.ts>=.85&&d.ts<=1.25&&Number.isInteger(d.radius)&&d.radius>=8&&d.radius<=32&&
+    typeof d.grain==='boolean'&&typeof d.glow==='boolean'&&typeof d.photo==='string'&&
+    (!d.photo||[0,1,2,3].some(i=>demoPhoto(i)===d.photo)||(/^data:image\/(?:png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(d.photo)))&&
+    Array.isArray(d.modules)&&d.modules.includes('cover')&&d.modules.length<=TARIFFS[o.tariff].max&&new Set(d.modules).size===d.modules.length&&d.modules.every(m=>own(MODS,m))&&
+    (o.tariff!=='start'||d.trans==='swipe');
+}
+function designList032(o){
+  return (Array.isArray(o.designVersions032)?o.designVersions032:[]).filter(v=>v&&Number.isFinite(v.ts)&&validDesign032(v.design,o)).slice(0,LIMIT032);
+}
+function persistDesign032(o,list,design){
+  if(storageLocked)throw new Error('База защищена от записи. Сначала восстановите хранилище.');
+  const before=designSnapshot032(o),old=o.designVersions032,had=Object.prototype.hasOwnProperty.call(o,'designVersions032');
+  try{
+    o.designVersions032=list;
+    if(design)Object.assign(o,designSnapshot032(design));
+    localStorage.setItem(DBKEY,JSON.stringify(DB));
+  }catch(e){
+    Object.assign(o,before);if(had)o.designVersions032=old;else delete o.designVersions032;
+    throw new Error('Не удалось сохранить версию. Изменения отменены; проверьте свободное место.');
+  }
+  storageDirty=false;storageIssue='';updateStorageStatus();
+}
+function checkpoint032(o){
+  if(!o||['live','cancelled'].includes(o.status))return false;
+  const d=designSnapshot032(o),list=designList032(o);
+  if(!validDesign032(d,o))throw new Error('Оформление не соответствует текущему тарифу или настройкам.');
+  if(list.some(v=>JSON.stringify(v.design)===JSON.stringify(d))){toast('Такой дизайн уже сохранён','ℹ');return false;}
+  if(list.length===LIMIT032&&!confirm('Лимит: 5 версий. Заменить самую старую версию?'))return false;
+  persistDesign032(o,[{ts:Date.now(),design:d},...list].slice(0,LIMIT032));return true;
+}
+function restoreDesign032(o,index){
+  if(!o||['live','cancelled'].includes(o.status))return false;
+  const list=designList032(o),v=list[index],current=designSnapshot032(o);
+  if(!v||!validDesign032(current,o))throw new Error('Версия или текущий дизайн несовместимы с тарифом.');
+  if(JSON.stringify(v.design)===JSON.stringify(current)){toast('Эта версия уже активна','ℹ');return false;}
+  const next=list.filter(x=>JSON.stringify(x.design)!==JSON.stringify(current));
+  const full=next.length===LIMIT032;
+  if(!confirm('Восстановить оформление? Текущий дизайн сохранится отдельной версией. Тексты, статус и финансы не меняются.'+(full?' Самая старая версия, кроме выбранной, будет заменена.':'')))return false;
+  if(full){let i=next.length-1;if(next[i]===v)i--;next.splice(i,1);}
+  persistDesign032(o,[{ts:Date.now(),design:current},...next],v.design);return true;
+}
+function renderVersions032(o,expanded=false){
+  const anchor=$('#v-builder .bActions');if(!anchor||!o)return;
+  const old=$('#versions032');if(old)old.remove();
+  const panel=document.createElement('details');panel.id='versions032';panel.className='jsonWrap';panel.open=expanded;
+  const list=designList032(o),locked=['live','cancelled'].includes(o.status);
+  panel.innerHTML='<summary>История дизайна · '+list.length+'/'+LIMIT032+'</summary><div class="cBody"><p class="cvNote">Снимки оформления: тема, фото, модули, переходы и формат. Тексты и финансы не меняются. Версии входят в общий экспорт JSON.</p>'+ (locked?'<p class="cvNote">Для завершённых или отменённых заказов восстановление недоступно.</p>':'<button type="button" class="btn ghost sm" id="saveDesign032">＋ Сохранить дизайн</button>')+list.map((v,i)=>'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><span class="cvNote">'+esc(new Date(v.ts).toLocaleString('ru-RU'))+' · '+esc(THEMES[v.design.theme].name)+' · '+v.design.modules.length+' экр.</span>'+(locked?'':'<button type="button" class="btn line sm" data-restore032="'+i+'">Восстановить</button>')+'</div>').join('')+'</div>';
+  anchor.after(panel);
+  const run=fn=>{try{fn()}catch(e){toast(esc(e.message),'⚠️',null,6000)}};
+  const saveBtn=$('#saveDesign032');if(saveBtn)saveBtn.onclick=()=>run(()=>{if(checkpoint032(o)){renderVersions032(o,true);toast('Снимок дизайна сохранён','✓')}});
+  panel.querySelectorAll('[data-restore032]').forEach(b=>b.onclick=()=>run(()=>{if(restoreDesign032(o,Number(b.dataset.restore032))){renderBuilder();const p=$('#versions032');if(p)p.open=true;toast('Дизайн восстановлен · предыдущая версия сохранена','✓')}}));
+}
 function renderBuilder(){
   const v=$('#v-builder'),o=bOrder();
   if(!o){
@@ -5628,6 +5687,7 @@ function renderBuilder(){
   const bp=$('#bPublish');
   if(bp)bp.onclick=()=>openGate(o);
   const bc=$('#bCopy');if(bc)bc.onclick=()=>copyText('https://modenna.cards/'+o.slug);
+  renderVersions032(o);
 }
 function bPreview(){
   const o=bOrder();
