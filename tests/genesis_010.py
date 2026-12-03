@@ -119,6 +119,7 @@ with sync_playwright() as pw:
     check(page.evaluate("(id)=>find(id).paid===4989.9",oid),"fractional payment via actual form")
     payment.locator('[name="amount"]').fill("0.10")
     check(payment.locator('[name="amount"]').evaluate("(el)=>el.validity.valid"),"10 kopeck input valid")
+    check(page.evaluate("rub(0.1).includes('0,1')"),"kopeck amount visible in UI")
     payment.locator('button').click()
     check(page.evaluate("(id)=>find(id).paid===4990",oid),"complete payment via actual form")
     expense=page.locator('[data-fi-form="expense"]')
