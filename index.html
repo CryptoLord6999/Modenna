@@ -3786,7 +3786,7 @@ function screenHtml(id,d){
     const c1=parseCh(d.ch1),c2=parseCh(d.ch2);
     return '<div class="csT">Контакты</div>'+
       (btn(c1)||'<button class="chBtn" type="button" data-chdemo><i>💬</i>WhatsApp · ваш номер</button>')+
-      (btn(c2)||'<button class="chBtn" type="button" data-chdemo><i>✈️</i>Telegram · @you</button>')+
+      (btn(c2)||(d.sampleReviews===false?'':'<button class="chBtn" type="button" data-chdemo><i>✈️</i>Telegram · @you</button>'))+
       '<button class="csBtn csGhost" type="button" data-vcard>⬇ Сохранить контакт</button>'+
       (safeHttp(d.link)?'<a class="chBtn" href="'+esc(safeHttp(d.link))+'" target="_blank" rel="noopener"><i>🔗</i>'+esc(String(d.link).replace(/^https?:\/\//,''))+'</a>':'')+
       '<p class="csSub">Свяжитесь с владельцем по указанным каналам.</p>';
@@ -4871,6 +4871,25 @@ function normalizeOrder(o){
   return o;
 }
 /* проверка шлюза (жёсткий блок — 5/7 голосов) */
+/* Precision 033 — deterministic card-quality checks; local validation only. */
+function qualityChecks033(o){
+  const items=[],add=(ok,t,hint)=>items.push({ok:!!ok,t,hint});
+  const mods=o.modules||[],has=m=>mods.includes(m),txt=x=>String(x??'').trim();
+  const known=(map,key)=>Object.prototype.hasOwnProperty.call(map,key);
+  const c1=parseCh(o.ch1),c2=parseCh(o.ch2);
+  add(txt(o.role).length>=2,'Обложка: профессия или род деятельности указан','Конвейер → Контент → Кто вы · город');
+  add(!txt(o.ch2)||!!c2?.href,'Второй контакт: корректный формат или не указан','Исправьте канал 2 или оставьте поле пустым');
+  add(!txt(o.link)||!!safeHttp(o.link),'Сайт: HTTP(S)-ссылка или не указан','Укажите полный адрес https://… либо очистите поле');
+  add([o.p1,o.p2].every(p=>typeof p==='number'&&Number.isFinite(p)&&p>=0),'Цены: конечные неотрицательные суммы','Исправьте цены; 0 означает «по запросу»');
+  add(!o.p2||!!txt(o.s2),'Вторая цена относится к указанной услуге','Заполните название услуги 2 или обнулите её цену');
+  add(known(TARIFFS,o.tariff)&&mods.length<=TARIFFS[o.tariff].max&&new Set(mods).size===mods.length&&mods.every(m=>known(MODS,m)),'Модули: без повторов и в пределах тарифа','Проверьте список модулей в конвейере');
+  add(mods[0]==='cover','Обложка открывается первой','Переместите обложку в начало списка модулей');
+  add(has('contacts')||has('book'),'Есть раздел связи или запроса записи','Включите «Контакты» или «Запись», при необходимости заменив другой модуль');
+  if(has('book'))add([c1,c2].some(c=>c&&['phone','email','telegram'].includes(c.kind)),'Запись: указан поддерживаемый канал доставки запроса','Укажите телефон, Telegram или email в контактах');
+  if(has('reviews'))add((o.reviews||[]).every(r=>!r||(!txt(r.n)&&!txt(r.t))||(!!txt(r.n)&&!!txt(r.t))),'Отзывы: нет частично заполненных записей','Заполните имя и текст каждого отзыва либо очистите оба поля');
+  if(has('qr'))add(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(txt(o.slug))&&!!safeHttp('https://modenna.cards/'+o.slug),'QR: корректная структура планируемого адреса (не проверка доступности)','Проверьте идентификатор визитки; при ошибке обратитесь к оператору');
+  return items;
+}
 function slopCheck(o){
   normalizeOrder(o);
   const items=[];
@@ -4888,6 +4907,7 @@ function slopCheck(o){
   }
   const slop=findSlop([o.about,o.slogan,o.promo].join(' '));
   items.push({ok:slop.length===0,t:'Антислоп: без штампов'+(slop.length?' — найдено: «'+slop.slice(0,2).join('», «')+'»':''),hint:'«✨ Упаковать тексты» или перепишите вручную'});
+  items.push(...qualityChecks033(o));
   return items;
 }
 function openGate(o){
