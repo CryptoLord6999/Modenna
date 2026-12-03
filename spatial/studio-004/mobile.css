@@ -1,0 +1,28 @@
+@import url("../studio-003/studio.css");
+.phone-bar{display:none}
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-top h2{margin:0}
+#done{min-height:44px;padding:4px 8px;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){
+  header,main{padding-inline:clamp(10px,4vw,25px)}
+  header{min-height:54px;gap:12px}
+  .division{padding-left:12px}.back{min-height:44px}
+  .intro{padding:16px 0 12px;gap:6px}.intro h1{font-size:clamp(33px,10vw,50px)}
+  .intro .modes{display:none}
+  .desk,.desk:has(#reference:not([hidden])),.desk:has(#tools[aria-expanded=true]){display:grid;grid-template-columns:minmax(0,1fr);padding:8px;gap:8px;min-height:0;border-radius:20px}
+  .canvas{display:grid;justify-items:center;min-width:0}
+  .canvas figure{width:min(380px,100%);min-width:0}
+  .canvas figure[hidden]{display:none}
+  .desk[data-mobile-view=reference] #specimen-work{display:none}
+  .canvas iframe{height:clamp(330px,57svh,575px);border-radius:16px}
+  aside{display:none}
+  aside:has(#tools[aria-expanded=true]){display:block;position:sticky;z-index:5;top:8px;order:-1;justify-self:stretch;width:auto;max-width:none;box-shadow:0 10px 24px #343d3026;border-radius:16px}
+  #tools{display:none}#panel{width:auto;padding:8px 12px 12px;animation:none}#panel label{margin:5px 0}#panel input{scroll-margin-block:96px;font-size:16px}
+  .phone-bar{z-index:3;position:sticky;bottom:max(4px,env(safe-area-inset-bottom));display:grid;grid-template-columns:44px max-content 44px 1fr 1fr;gap:3px;align-items:center;padding:4px;border:1px solid #fff9;border-radius:16px;background:#f0f3edeb;color:#24312b;box-shadow:0 9px 22px #30352d29;backdrop-filter:blur(16px);min-width:0}
+  .phone-bar button{min-width:0;min-height:44px;padding:2px 3px;background:transparent;border:0;border-radius:11px;font-size:13px;font-weight:650}
+  .phone-bar button[disabled]{opacity:.36;cursor:default}
+  .phone-bar #mobile-reference[aria-pressed=true],.phone-bar #mobile-edit{background:#26332e;color:#fff}
+  #mobile-page{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:31px;text-align:center}
+  footer{gap:4px;padding-block:10px max(16px,env(safe-area-inset-bottom))}
+  :root[data-keyboard=true] .phone-bar{position:static}
+}
