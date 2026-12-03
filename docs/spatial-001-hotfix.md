@@ -1,0 +1,2 @@
+# Reference Lab 001 hotfix
+Run 47166777261 failed before browser tests: Playwright 1.51 does not support ubuntu26.04-x64. Pin ubuntu-24.04; preserve all test assertions. Correct the sample-card padding relative to the stage (not the width of its parent surface) and reserve enough horizontal space for the 44px glass button. Scope remains visual research only.
