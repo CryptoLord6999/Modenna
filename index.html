@@ -5560,6 +5560,27 @@ function renderVersions032(o,expanded=false){
   const saveBtn=$('#saveDesign032');if(saveBtn)saveBtn.onclick=()=>run(()=>{if(checkpoint032(o)){renderVersions032(o,true);toast('Снимок дизайна сохранён','✓')}});
   panel.querySelectorAll('[data-restore032]').forEach(b=>b.onclick=()=>run(()=>{if(restoreDesign032(o,Number(b.dataset.restore032))){renderBuilder();const p=$('#versions032');if(p)p.open=true;toast('Дизайн восстановлен · предыдущая версия сохранена','✓')}}));
 }
+/* Precision 041: reversible composition recipes on the existing design engine. */
+const RECIPES041={
+  noir:{label:'Noir / Luxury',theme:'noir',cover:'half',trans:'fade',ts:1.05,radius:14,grain:false,glow:false},
+  atelier:{label:'Atelier / Glass',theme:'atelier',cover:'ava',trans:'stack',ts:1,radius:28,grain:false,glow:true},
+  cedar:{label:'Cedar / Organic',theme:'cedar',cover:'split',trans:'film',ts:1.05,radius:22,grain:true,glow:false}
+};
+function applyRecipe041(o,key){
+  const r=RECIPES041[key];if(!r||!o||!DB.orders.includes(o)||['live','cancelled'].includes(o.status))return false;
+  const {label,...recipe}=r,current=designSnapshot032(o),design={...current,...recipe,accent:'auto',trans:o.tariff==='start'?'swipe':r.trans};
+  if(!validDesign032(current,o)||!validDesign032(design,o))throw new Error('Сначала исправьте несовместимые настройки дизайна.');
+  if(JSON.stringify(current)===JSON.stringify(design))return false;
+  const list=designList032(o),saved=list.some(v=>JSON.stringify(v.design)===JSON.stringify(current));
+  if(!confirm('Применить '+label+'? Текущий дизайн сохранится в истории.'+(!saved&&list.length===LIMIT032?' Самый старый снимок будет заменён.':'')))return false;
+  persistDesign032(o,saved?list:[{ts:Date.now(),design:current},...list].slice(0,LIMIT032),design);return true;
+}
+function renderRecipes041(o){
+  const col=$('#v-builder .bCol');if(!col||['live','cancelled'].includes(o.status))return;
+  const panel=document.createElement('div');panel.className='panel';panel.id='recipes041';
+  panel.innerHTML='<header><span class="pnum">DNA</span><h3>Композиции Modenna</h3></header><div class="cBody"><p class="cvNote">Три авторских направления · без изменения контента, модулей и тарифа.</p><div class="cloneRow"></div></div>';
+  const row=panel.querySelector('.cloneRow');for(const [key,r] of Object.entries(RECIPES041)){const b=document.createElement('button');b.type='button';b.dataset.recipe041=key;b.textContent=r.label;b.onclick=()=>{try{if(applyRecipe041(o,key)){renderBuilder();toast('Композиция применена · предыдущий дизайн сохранён','✓')}}catch(e){toast(esc(e.message),'⚠️')}};row.append(b);}col.prepend(panel);
+}
 function renderBuilder(){
   const v=$('#v-builder'),o=bOrder();
   if(!o){
@@ -5749,6 +5770,7 @@ function renderBuilder(){
   if(bp)bp.onclick=()=>openGate(o);
   const bc=$('#bCopy');if(bc)bc.onclick=()=>copyText('https://modenna.cards/'+o.slug);
   renderVersions032(o);
+  renderRecipes041(o);
   lockBuilder037(o);
 }
 function bPreview(){
