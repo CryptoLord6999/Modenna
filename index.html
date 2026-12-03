@@ -3968,6 +3968,28 @@ function standalone(d){
 }
 /* Precision 036: distinguish draft export from approved delivery. */
 /* Precision 037: approval tied to immutable card snapshot, not mutable status. */
+/* Precision 045: retain previous approved snapshots, read-only JSON archive. */
+const RELEASE_LIMIT045=3;
+function validRelease045(v){return !!v&&Number.isFinite(v.ts)&&v.ts>0&&typeof v.card==='string'&&v.card.length<=5*1024*1024;}
+function releaseList045(o){return (Array.isArray(o.releaseArchive045)?o.releaseArchive045:[]).filter(validRelease045).slice(0,RELEASE_LIMIT045);}
+function archiveRelease045(o){
+  const list=releaseList045(o),old=o.release037;
+  if(!validRelease045(old))return list;
+  return [{ts:old.ts,card:old.card},...list.filter(v=>v.ts!==old.ts||v.card!==old.card)].slice(0,RELEASE_LIMIT045);
+}
+function renderReleaseArchive045(o){
+  const anchor=$('#versions032');if(!anchor)return;
+  const panel=document.createElement('details');panel.id='releaseArchive045';panel.className='jsonWrap';
+  const list=releaseList045(o),current=validRelease045(o.release037)?o.release037:null;
+  const summary=document.createElement('summary');summary.textContent='История выпусков · '+list.length+'/'+RELEASE_LIMIT045;panel.append(summary);
+  const body=document.createElement('div');body.className='cBody';panel.append(body);
+  const note=document.createElement('p');note.className='cvNote';note.textContent='Только утверждённые локальные снимки. При новом выпуске сохраняется предыдущий; лимит — 3 предыдущих. JSON содержит данные клиента. Архив не публикуется и не меняет заказ.';body.append(note);
+  const add=(v,label)=>{const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between';const t=document.createElement('span');t.className='cvNote';t.textContent=label+' · '+new Date(v.ts).toLocaleString('ru-RU');const b=document.createElement('button');b.type='button';b.className='btn ghost sm';b.textContent='JSON';b.onclick=()=>{try{const card=JSON.parse(v.card);if(!card||typeof card!=='object'||Array.isArray(card))throw Error('Некорректный снимок');if(download(o.no+'-release-'+v.ts+'.json',JSON.stringify({orderNo:o.no,approvedAt:v.ts,card},null,2)))toast('Запрошена выгрузка снимка выпуска','⬇');}catch(e){toast('Снимок не удалось прочитать','⚠️')}};row.append(t,b);body.append(row);};
+  if(current)add(current,approvedCurrent037(o)?'Текущий утверждённый':'Последний утверждённый');
+  list.forEach((v,i)=>add(v,'Предыдущий '+(i+1)));
+  if(!current&&!list.length){const empty=document.createElement('p');empty.className='cvNote';empty.textContent='Пока нет подтверждённых снимков.';body.append(empty);}
+  anchor.after(panel);
+}
 function approvedCurrent037(o){return !!(o&&o.status==='live'&&o.release037&&o.release037.card===JSON.stringify(cardFromOrder(o))&&Number.isFinite(o.release037.ts));}
 function lockBuilder037(o){
   const stage=$('#v-builder .bStage'),col=$('#v-builder .bCol');if(!stage||!col||o.status!=='live')return;
@@ -4987,10 +5009,12 @@ function publishOrder(o){
   if(!o||!DB.orders.includes(o)||o.status==='cancelled'||o.status==='live'||slopCheck(o).some(i=>!i.ok)){toast('Локальный выпуск недоступен: проверьте статус и шлюз','⚠️');return false;}
   /* Precision 044: release succeeds only after durable local write. */
   const prev=o.status,oldRelease=o.release037,had=Object.hasOwn(o,'release037'),historyLength=o.history.length,subsLength=DB.subs.length;
+  const oldArchive045=o.releaseArchive045,hadArchive045=Object.hasOwn(o,'releaseArchive045');
+  o.releaseArchive045=archiveRelease045(o);
   o.release037={ts:Date.now(),card:JSON.stringify(cardFromOrder(o))};
   o.status='live';
   o.history.push({ts:Date.now(),txt:'Антислоп-шлюз пройден · Локальный выпуск (без размещения в интернете)'});
-  try{ensureLive(o);writeDB035(JSON.stringify(DB));}catch(e){o.status=prev;if(had)o.release037=oldRelease;else delete o.release037;o.history.length=historyLength;DB.subs.length=subsLength;if(!storageLocked)storageIssue='Выпуск не сохранён. Проверьте свободное место.';updateStorageStatus();toast('Локальный выпуск отменён: запись в базу не удалась','⚠️');return false;}
+  try{ensureLive(o);writeDB035(JSON.stringify(DB));}catch(e){o.status=prev;if(had)o.release037=oldRelease;else delete o.release037;if(hadArchive045)o.releaseArchive045=oldArchive045;else delete o.releaseArchive045;o.history.length=historyLength;DB.subs.length=subsLength;if(!storageLocked)storageIssue='Выпуск не сохранён. Проверьте свободное место.';updateStorageStatus();toast('Локальный выпуск отменён: запись в базу не удалась','⚠️');return false;}
   storageDirty=false;storageIssue='';refreshBadges();if(!document.body.classList.contains('clientMode'))renderView(UI.view);if(UI.drawerId)fillDrawer(UI.drawerId);snd.ok();
   toast('✓ '+o.no+' готова локально. HTML можно выгрузить; онлайн-публикация не подключена.','✓');return true;
 }
@@ -5805,6 +5829,7 @@ function renderBuilder(){
   if(bp)bp.onclick=()=>openGate(o);
   const bc=$('#bCopy');if(bc)bc.onclick=()=>copyText('https://modenna.cards/'+o.slug);
   renderVersions032(o);
+  renderReleaseArchive045(o);
   renderRecipes041(o);
   renderPlan043(o);
   lockBuilder037(o);
@@ -5994,6 +6019,7 @@ function validateRecovery(d){
   const photos=[0,1,2,3].map(demoPhoto);
   const photo=x=>txt(x)&&(!x||photos.includes(x)||/^data:image\/(?:png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(x));
   if(!list(d.orders,o=>obj(o)&&token(o.id)&&no(o.no)&&token(o.slug)&&one(o.tariff,TARIFFS)&&one(o.status,ST)&&one(o.source,SRCNAME)&&one(o.theme,THEMES)&&one(o.accent,ACCENTS)&&one(o.trans,TRANS)&&one(o.cover,COVERS)&&['swipe','single'].includes(o.fmt)&&fields(o,'name role city slogan s1 s2 ch1 ch2 about link wishes promoBig promo',txt)&&fields(o,'p1 p2 ts radius created due',num)&&fields(o,'paid grain glow',bool)&&photo(o.photo)&&list(o.modules,m=>one(m,MODS))&&o.modules.includes('cover')&&likes(o.likes)&&list(o.reviews,r=>obj(r)&&txt(r.n)&&txt(r.t))&&list(o.history,h=>obj(h)&&num(h.ts)&&txt(h.txt))&&(o.txId==null||token(o.txId))))fail();
+  if(d.orders.some(o=>Object.hasOwn(o,'releaseArchive045')&&(!Array.isArray(o.releaseArchive045)||o.releaseArchive045.length>RELEASE_LIMIT045||!o.releaseArchive045.every(validRelease045))))fail();
   if(new Set(d.orders.map(o=>o.id)).size!==d.orders.length||new Set(d.orders.map(o=>o.no)).size!==d.orders.length||d.orders.some(o=>Number(o.no.slice(4))>=d.seq))fail();
   if(!list(d.leads,l=>obj(l)&&token(l.id)&&no(l.orderNo)&&fields(l,'name service',txt)&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&/^\d{2}:\d{2}$/.test(l.time)&&['WhatsApp','Telegram'].includes(l.channel)&&['new','sent','won'].includes(l.status)&&num(l.ts)))fail();
   if(!list(d.tx,t=>obj(t)&&token(t.id)&&num(t.ts)&&num(t.amount)&&['income','expense'].includes(t.type)&&['Сборка','Подписка','Хостинг','Реклама','NFC','Дизайн','Резерв','Прочее'].includes(t.cat)&&txt(t.note)&&(t.orderNo==null||no(t.orderNo))))fail();
