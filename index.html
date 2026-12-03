@@ -1574,6 +1574,20 @@ body[data-theme] #v-builder .bStage .phone{box-shadow:0 18px 42px #0006,0 0 0 4p
 body[data-theme] #v-builder .bStats{background:transparent;box-shadow:none;border-color:var(--line)}
 @media(min-width:1281px){body[data-theme] #v-builder .builderGrid{grid-template-columns:minmax(330px,.83fr) minmax(0,1.17fr);gap:30px}}
 </style>
+<style id="atelier-052">
+/* 052 / Finance and orders: aligned rows, not decorative panels. */
+body[data-theme] #opRoot #v-finance .kpiGrid{gap:0;border-block:1px solid var(--line2)}
+body[data-theme] #opRoot #v-finance .kpi{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+body[data-theme] #opRoot #v-finance .kpi::before{display:none}
+body[data-theme] #opRoot :is(#v-finance,#v-intake) .card{background:transparent;border:0;border-top:1px solid var(--line2);border-radius:0;box-shadow:none}
+body[data-theme] #opRoot :is(#v-finance,#v-intake) .card>header{padding-inline:0;background:transparent}
+body[data-theme] #opRoot :is(#v-finance,#v-intake) .card>.cBody{padding-inline:0}
+body[data-theme] #opRoot :is(#v-finance,#v-orders) .tb th{background:var(--bg1);text-transform:none;font-weight:550;letter-spacing:.02em}
+body[data-theme] #opRoot :is(#v-finance,#v-intake) :is(.subRow,.debRow,.lead,.chartBox){background:transparent;border-radius:0;box-shadow:none}
+body[data-theme] #opRoot #v-orders .kcol{background:var(--bg1);border-radius:6px;box-shadow:inset 0 2px 0 var(--kh)}
+body[data-theme] #opRoot #v-orders .kCard{border-radius:6px;box-shadow:none;background:var(--bg0)}
+body[data-theme] #opRoot #v-orders :is(.filters,.savedRow){background:transparent;box-shadow:none;border-radius:0}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
