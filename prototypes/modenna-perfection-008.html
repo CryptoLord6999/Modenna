@@ -354,6 +354,8 @@ tbody tr:hover{background:var(--shine)}
 .l7Context label{min-width:0}.l7Context select{width:100%;min-width:0}
 .l7Context p,.l7Bar small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .l7Context h3{margin:0}.l7Status{min-height:1em;font-size:12px;color:var(--muted)}
+/* 008 hotfix: editor toolbar may exceed viewport; avoid sticky overflow. */
+.dsPreview:has([data-l7-token]){position:static}
 </style></head><body><div class="shell"><aside class="side"><div class="brand"><div class="mark">M.</div><div><b>Modenna OS</b><div class="eyebrow">Perfection / 008</div></div></div><div class="eyebrow" id="awRoleLabel" style="margin:0 0 8px 10px">Рабочие пространства</div><nav id="nav" class="nav" aria-label="Рабочие пространства"></nav><div class="sidefoot"><div class="notice">Локальная песочница<br>Данные хранятся в этом браузере.</div></div></aside><main class="main"><header class="top"><div class="row"><span class="pill">DEMO · LOCAL</span><small id="clock"></small><span id="spTrail" aria-live="polite"></span></div><div class="actions"><button id="spSearch" type="button" aria-haspopup="dialog"><span aria-hidden="true">⌕</span> Поиск и команды <kbd>Ctrl/⌘ K</kbd></button><details id="awSettings"><summary>Настройки</summary><div class="awSettingsMenu"><button id="theme">◐ Тема</button><button id="backup">↓ JSON</button><button id="restore">↑ Восстановить</button></div></details><input id="restoreFile" type="file" accept=".json,application/json" hidden><button class="primary" id="newOrder">＋ Заказ</button></div></header><div id="integrity" class="notice" role="status" aria-live="polite"></div><div id="view"></div><div class="notice">Прототип, не подключён к платежам, серверу и NFC-устройствам. Финансы — учебные локальные операции. Не вводите реальные персональные данные.</div></main></div><div id="sheet" class="sheet" hidden><section class="drawer" role="dialog" aria-modal="true" aria-label="Карточка заказа" id="drawer"></section></div><nav id="spDock" aria-label="Быстрая навигация"></nav><dialog id="spPalette" aria-labelledby="spTitle"><div class="spHead"><div class="row"><h2 id="spTitle">Поиск и команды</h2><button id="spClose" type="button" aria-label="Закрыть поиск">Закрыть ×</button></div><input id="spQuery" type="search" autocomplete="off" placeholder="Раздел, клиент, номер заказа…" aria-label="Поиск по Modenna" aria-controls="spResults"></div><div id="spResults" aria-label="Результаты поиска"></div><div id="spHint">↑ ↓ — выбор · Enter — открыть · Esc — закрыть</div></dialog><div id="toast" class="toast" role="status" hidden></div><script>
 'use strict';const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),rub=n=>fiRound(n).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽',day=()=>new Date().toISOString().slice(0,10),uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),LEGACY_KEY='modenna-os-prototype-001',PREV_KEY='modenna-os-genesis-002',FACTORY_KEY='modenna-os-genesis-008',MEMORY_KEY='modenna-os-genesis-009-5',GENESIS_KEY='modenna-os-genesis-009-6',P003_KEY='modenna-os-perfection-003',P004_KEY='modenna-os-perfection-004',P005_KEY='modenna-os-perfection-005',P006_KEY='modenna-os-perfection-006',P007_KEY='modenna-os-perfection-007',KEY='modenna-os-perfection-008',plans={Identity:[2490,199,400],Signature:[4990,399,1500],Black:[8990,699,3400],Business:[24990,1990,11000]},statuses=['Новая','Сборка','Согласование','Проверка','Готова локально','Завершён'],checks=['Контакты проверены','Мобильная версия проверена','Кнопки проверены','Нет демо-контента','Клиент согласовал версию'],spaces=[['dash','◈','Пульт'],['intake','↳','Приёмная'],['orders','▤','Заказы'],['studio','◫','Studio'],['touch','◉','Touch / NFC'],['stock','▦','Склад'],['delivery','↗','Логистика'],['clients','◎','Клиенты'],['subs','↻','Подписки'],['finance','₽','Финансы'],['quality','✓','Качество'],['analytics','▥','Аналитика']];
 function seed(){return {theme:'dark',orders:[{id:'MDN-0751',name:'Александр Воронцов',role:'Архитектор',plan:'Black',price:8990,cost:3400,paid:8990,stage:1,due:day(),source:'Telegram',contact:'',format:'Hybrid',checks:[false,false,false,false,false],nfc:'Не заказан',ship:'',stockUsed:false},{id:'MDN-0752',name:'Студия Forma',role:'Дизайн-студия',plan:'Business',price:24990,cost:11000,paid:0,stage:0,due:day(),source:'Сайт',contact:'',format:'Hybrid',checks:[false,false,false,false,false],nfc:'Не заказан',ship:'',stockUsed:false},{id:'MDN-0753',name:'Мария Волкова',role:'Фотограф',plan:'Identity',price:2490,cost:400,paid:2490,stage:3,due:day(),source:'Рекомендация',contact:'',format:'Classic',checks:[true,true,true,true,false],nfc:'Не требуется',ship:'',stockUsed:false}],stock:{plastic:84,metal:16,business:10},subs:[],tx:[{id:uid(),date:day(),type:'income',amount:8990,note:'Оплата MDN-0751'},{id:uid(),date:day(),type:'income',amount:2490,note:'Оплата MDN-0753'}],events:[],leads:[{id:uid(),name:'Демо: новый клиент',source:'Сайт',role:'Консультант'}],seq:754};}
@@ -3685,13 +3687,13 @@ function l8Bridge(token,defs){
   const el=[...document.querySelectorAll('[data-l7-element]')].find(x=>x.dataset.l7Element===key&&x.getBoundingClientRect().width>0);
   if(!el)return;
   el.scrollIntoView({block:'center'});
-  const rect=el.getBoundingClientRect(),def=defs[key],panel=document.createElement('div'),input=document.createElement(def.max>200?'textarea':'input');
+  const def=defs[key],panel=document.createElement('div'),input=document.createElement(def.max>200?'textarea':'input');
   panel.dataset.l8Inline=key;
-  Object.assign(panel.style,{position:'fixed',zIndex:'10000',left:'8px',right:'8px',top:Math.max(28,Math.min(rect.top,innerHeight-170))+'px',padding:'8px',background:'#17212d',color:'#fff',border:'2px solid #6db8ff',borderRadius:'10px',boxShadow:'0 5px 25px #0008',display:'grid',gap:'6px',font:'14px system-ui'});
+  Object.assign(panel.style,{position:'fixed',zIndex:'10000',left:'8px',right:'8px',top:'28px',bottom:'8px',maxHeight:'calc(100dvh - 36px)',boxSizing:'border-box',overflowY:'auto',alignContent:'start',padding:'8px',background:'#17212d',color:'#fff',border:'2px solid #6db8ff',borderRadius:'10px',boxShadow:'0 5px 25px #0008',display:'grid',gap:'6px',font:'14px system-ui'});
   input.value=def.value;input.maxLength=def.max;input.setAttribute('aria-label',def.label);
   Object.assign(input.style,{width:'100%',boxSizing:'border-box',minHeight:def.max>200?'75px':'38px',font:'inherit',padding:'7px',color:'#fff',background:'#243344',border:'1px solid #6db8ff',borderRadius:'5px'});
   const label=document.createElement('label');label.textContent=def.label;label.append(input);panel.append(label);
-  const buttons=document.createElement('div');buttons.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+  const buttons=document.createElement('div');buttons.style.cssText='display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:#17212d;padding:4px 0';
   const done=document.createElement('button');done.type='button';done.textContent='Готово';
   const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Отмена';
   for(const b of [done,cancel])b.style.cssText='min-height:36px;padding:5px 12px;color:white;background:#344d69;border:1px solid #8199b4;border-radius:6px';
@@ -3711,6 +3713,7 @@ function l8Bridge(token,defs){
   if(e.source!==parent||e.data?.token!==token)return;
   if(e.data.kind==='modenna-l8-start')start(e.data.key);
   if(e.data.kind==='modenna-l8-discard')close(false);
+  if(e.data.kind==='modenna-l8-resume'&&active&&active.key===e.data.key){active.input.focus({preventScroll:true});active.panel.scrollTop=0}
  });
 }
 const l8Frame=l7Frame;
@@ -3793,7 +3796,7 @@ document.addEventListener('click',e=>{
   l8ApplyStyle(s);
  }
 });
-function l8CanLeave(){if(!l8Edit)return true;if(!confirm('Отменить неприменённую правку текста?'))return false;l8Clear();return true}
+function l8CanLeave(){if(!l8Edit)return true;if(!confirm('Отменить неприменённую правку текста?')){const frame=l8FrameCurrent();if(frame){frame.scrollIntoView({block:'center',behavior:'instant'});l8Send('modenna-l8-resume',l8Edit.key)}return false}l8Clear();return true}
 document.addEventListener('click',e=>{
  if(!l8Edit)return;
  if(e.target.closest('[data-l7-toggle],[data-ow-tab],[data-act="close"],[data-ds],[data-dm],[data-l7-save],[data-l7-apply],[data-l7-focus]')||e.target===$('#sheet')){
