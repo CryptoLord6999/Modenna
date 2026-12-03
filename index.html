@@ -1496,6 +1496,15 @@ body[data-theme] :is(#opRoot,#clientRoot) :is(.btn,.ib):disabled{opacity:.5}
 @media(min-width:1050px){body:not(.clientMode):has(#v-builder:not([hidden])) #toasts{left:calc(var(--side) + 18px);right:auto;max-width:min(320px,calc(100vw - var(--side) - 36px));}}
 </style>
 <!-- Modenna Precision 030: acceptance candidate, local prototype. -->
+<style id="atelier-046">
+/* 046 / Material system. Existing themes and card renderer remain available. */
+body[data-theme=aurora]{--bg0:#151613;--bg1:#1c1e19;--bg2:#242720;--bg3:#30342b;--bg4:#3a4034;--ink:#eeede5;--mut:#c2c3b9;--dim:#a1a698;--ac:#b9c9a7;--vio2:#d0dcc0;--mag:#c1a58f;--amb:#d6b78a;--cyan:#a8c0c2;--acid:#b9c9a7;--ok:#b9c9a7;--warn:#e3ba82;--bad:#ed9d97;--info:#a8c0c2;--line:#e6ead116;--line2:#e6ead132;--hairline:var(--line);--hairline-2:var(--line2);--surface:var(--bg1);--surface-2:var(--bg2);--grad:linear-gradient(120deg,#c8d3b9,#aebf9a);background:var(--bg0);--shadow-soft:none;--shadow-lift:0 12px 32px #0005}
+body[data-theme=aurora] .bg i,body[data-theme=aurora] .grain,body[data-theme=aurora] .scan{opacity:0}
+body[data-theme] :is(#opRoot,#clientRoot) :is(.card,.panel){background:var(--bg1);border-radius:8px;box-shadow:none}
+body[data-theme] :is(#opRoot,#clientRoot) :is(.btn,.ib,.fchip,.viewChip,.modeBtn){border-radius:6px;box-shadow:none}
+body[data-theme=aurora] :is(#opRoot,#clientRoot) .btn:not(.ghost):not(.line){background:#c9d5b9;color:#20261c;border-color:#c9d5b9;box-shadow:none}
+body[data-theme] :is(#opRoot,#clientRoot) :is(.btn.ghost,.btn.line,.ib){background:transparent;box-shadow:none}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
