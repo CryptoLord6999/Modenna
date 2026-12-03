@@ -3860,18 +3860,20 @@ function l9Bridge(token,initial,selectedKey){
  };
  const send=()=>parent.postMessage({kind:'modenna-l9-crop',token,key:'photo',crop:{...state}},'*');
  const toolbar=document.createElement('div');toolbar.dataset.l9Control='1';
- toolbar.style.cssText='position:fixed;bottom:8px;left:8px;right:8px;z-index:9000;display:none;justify-content:center;gap:5px;pointer-events:none';
+ toolbar.style.cssText='position:relative;flex:0 0 auto;min-width:0;margin-top:26px;padding:4px 8px;display:none;justify-content:center;flex-wrap:wrap;gap:5px;box-sizing:border-box;background:#17212d;z-index:2';
  const make=(label,title,fn)=>{
   const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',title);
-  b.style.cssText='pointer-events:auto;background:#17212d;color:white;border:1px solid #6db8ff;border-radius:8px;padding:7px;min-height:36px;font:13px system-ui';
+  b.style.cssText='pointer-events:auto;background:#17212d;color:white;border:1px solid #6db8ff;border-radius:8px;padding:7px 10px;min-height:36px;min-width:36px;font:13px system-ui;cursor:pointer';
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn()});toolbar.append(b);
  };
  const zoom=delta=>{state.zoom=clamp(state.zoom+delta,100,300);apply();send()};
  make('−','Уменьшить фото',()=>zoom(-10));
  make('+','Увеличить фото',()=>zoom(10));
  make('Сброс','Сбросить кадрирование',()=>{state={x:50,y:50,zoom:100};apply();send()});
- document.body.append(toolbar);
- const sync=()=>{toolbar.style.display=selected==='photo'?'flex':'none'};
+ const wrap=document.querySelector('.wrap'),vp=wrap?.querySelector('.vp');
+ if(!wrap||!vp)return;
+ wrap.insertBefore(toolbar,vp);
+ const sync=()=>{const show=selected==='photo'&&!document.querySelector('[data-l8-inline]');toolbar.style.display=show?'flex':'none'};
  sync();apply();
  window.addEventListener('message',e=>{
   if(e.source!==parent||e.data?.token!==token)return;
