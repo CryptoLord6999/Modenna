@@ -92,6 +92,9 @@ function attach(frame) {
   const doc = frame.contentDocument;
   const dots = doc.querySelector('.dots');
   if (!dots) return;
+  const motion = doc.createElement('style');
+  motion.textContent='@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}';
+  doc.head.append(motion);
   const other = frame===working ? reference : working;
   // Both are local showroom previews. Keep outbound actions inside the studio.
   doc.addEventListener('click', e => {

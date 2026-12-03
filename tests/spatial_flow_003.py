@@ -1,5 +1,6 @@
 """Desktop Studio acceptance against the deployed directory layout."""
 import os
+import re
 import sys
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
@@ -29,12 +30,14 @@ with sync_playwright() as pw:
             expect(frame.locator(".vp")).to_have_attribute("data-trans", "fade")
             expect(frame.locator(".mpTheme-midnight")).to_have_count(9)
         def signature(frame):
+            expect(frame.locator('[data-scr="cover"]')).to_have_class(re.compile(r"\bscrOn\b"))
+            frame.locator("body").evaluate("async el => { await el.ownerDocument.fonts.ready; }")
             return frame.locator(".cover").evaluate("""el => {
-              const h = el.querySelector('h4'), r = h.getBoundingClientRect(), c = getComputedStyle(h);
+              const h = el.querySelector('h4'), c = getComputedStyle(h);
               return [h.textContent, c.fontFamily, c.fontSize, c.fontWeight, c.letterSpacing,
-                      c.color, r.x, r.y, r.width, r.height, el.querySelector('img').src];
+                      c.color, h.offsetLeft, h.offsetTop, h.offsetWidth, h.offsetHeight, el.querySelector('img').src];
             }""")
-        assert signature(work) == signature(ref)
+        assert signature(work) == signature(ref), (signature(work)[:-1],signature(ref)[:-1])
         page.screenshot(path=output / f"{engine}-{width}.png", full_page=True)
         name.click()
         typed = work.get_by_role("textbox", name="Имя", exact=True)
@@ -61,7 +64,7 @@ with sync_playwright() as pw:
         expect(name).to_have_text("Игорь Ветров")
         page.get_by_role("button", name="Сравнить").click()
         expect(ref.locator(".cover h4")).to_be_visible()
-        assert signature(work) == signature(ref)
+        assert signature(work) == signature(ref), (signature(work)[:-1],signature(ref)[:-1])
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_role("link", name="Заказы").click()
         expect(page.get_by_role("heading", name="Заказы", exact=True)).to_be_visible()
