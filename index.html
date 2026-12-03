@@ -1693,6 +1693,23 @@ body[data-theme] #opRoot #v-builder .bStats{padding:10px 0;border-block:1px soli
 @media(min-width:1281px){body[data-theme] #opRoot .main{padding-inline:clamp(24px,3vw,54px)}body[data-theme] #opRoot #v-dash .grid2{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,3vw,48px)}}
 @media(min-width:981px) and (max-width:1280px){body[data-theme] #opRoot #v-builder .builderGrid{grid-template-columns:minmax(290px,1fr) minmax(300px,1fr);gap:18px}}
 </style>
+<style id="signature-060">
+/* Secondary actions retain their original nodes and IDs. */
+#sigMore060,#sigTools060{display:none}
+@media(max-width:980px){
+body[data-theme] #opRoot .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:3px 6px;padding:6px 10px;overflow:visible}
+body[data-theme] #opRoot #sideOpen{grid-column:1;grid-row:1;min-width:44px;min-height:44px}
+body[data-theme] #opRoot .pageTitle{grid-column:2;grid-row:1;min-width:0;margin:0}
+body[data-theme] #opRoot .pageTitle small{display:none}
+body[data-theme] #opRoot .pageTitle b{overflow-wrap:anywhere;font-size:calc(14px*var(--ts))}
+body[data-theme] #opRoot #newIntake{grid-column:3;grid-row:1;min-height:44px;padding-inline:8px;font-size:12px;white-space:nowrap}
+body[data-theme] #opRoot #sigMore060{display:inline-flex;grid-column:4;grid-row:1;min-height:44px;padding:0 10px;font-size:12px}
+body[data-theme] #opRoot #dbStatus{grid-column:1/-1;grid-row:2;justify-self:start;min-height:16px;padding:0 4px;font-size:11px}
+body[data-theme] #opRoot #sigTools060.sigOpen{position:absolute;display:flex;flex-wrap:wrap;align-items:center;gap:10px;top:100%;left:0;right:0;background:var(--bg1);border-bottom:1px solid var(--line2);box-shadow:0 12px 24px #0005;padding:12px;max-height:55vh;overflow:auto;z-index:2}
+body[data-theme] #opRoot #sigTools060 .gsearch{order:0;flex:1 0 100%;max-width:none}
+body[data-theme] #opRoot #sigTools060 :is(.ib,.fchip,.stepper button){min-height:44px}
+}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
@@ -2159,7 +2176,7 @@ body[data-theme] #opRoot #v-builder .bStats{padding:10px 0;border-block:1px soli
     <span class="dbStatus" id="dbStatus" title="Локальная БД · экспорт JSON в доке" role="status" aria-live="polite"><i></i>БД: —</span>
     <button class="ib soundBtn" type="button" id="soundBtn">🔊 <span>Звук вкл</span></button>
     <button class="ib notifBtn" type="button" id="notifBtn" title="События">🔔 <b id="notifN">0</b></button>
-    <button class="btn sm" type="button" id="newIntake">＋ Приём заявки</button>
+    <button class="btn sm" type="button" id="newIntake">＋ Заявка</button>
     <button class="fchip flowChip" type="button" id="flowChip" title="Генератор тестовых заявок каждые 20 секунд">Тест-поток <b>20с</b></button>
     <div class="slaSet">тревога SLA <div class="stepper"><button type="button" id="slaMinus">−</button><b id="slaVal">6ч</b><button type="button" id="slaPlus">+</button></div></div>
   </header>
@@ -6250,6 +6267,25 @@ function initRecovery031(){
 }
 safe(initRecovery031,'recovery-031');
 safe(()=>{if(reconcileSubs038())save()},'finance-038');
+/* Signature 060: move existing controls, never clone handlers. */
+function initSignature060(){
+  const top=$('#opRoot .top');if(!top||$('#sigTools060'))return;
+  const mq=matchMedia('(max-width: 980px)'),panel=document.createElement('div'),toggle=document.createElement('button');
+  panel.id='sigTools060';toggle.id='sigMore060';toggle.type='button';toggle.className='ib';toggle.textContent='Ещё';toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
+  const nodes=[$('.gsearch',top),$('#clock'),$('#soundBtn'),$('#notifBtn'),$('#flowChip'),$('.slaSet',top)];
+  if(nodes.some(x=>!x))return;
+  const markers=nodes.map(el=>{const m=document.createComment('signature060');el.before(m);return m;});
+  top.append(toggle,panel);
+  function open(v,focus=false){panel.classList.toggle('sigOpen',v);toggle.setAttribute('aria-expanded',String(v));if(focus)toggle.focus();}
+  function layout(){if(mq.matches){nodes.forEach(el=>panel.append(el));}else{nodes.forEach((el,i)=>markers[i].after(el));open(false);}}
+  toggle.onclick=()=>open(!panel.classList.contains('sigOpen'));
+  document.addEventListener('pointerdown',e=>{if(mq.matches&&!top.contains(e.target))open(false);});
+  document.addEventListener('keydown',e=>{if(!mq.matches||document.body.classList.contains('clientMode'))return;if(e.key==='Escape'&&panel.classList.contains('sigOpen')){open(false,true);}else if(e.key==='/'&&!/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&!e.target.isContentEditable){open(true);}},true);
+  $('#gsearch').addEventListener('keydown',e=>{if(mq.matches&&e.key==='Enter')open(false,true);});
+  $('#notifBtn').addEventListener('click',()=>{if(mq.matches)open(false);});
+  mq.addEventListener('change',layout);layout();
+}
+safe(initSignature060,'signature-060');
 safe(initKeys,'keys');
 safe(refreshBadges,'badges');
 safe(syncLikes,'likes');
