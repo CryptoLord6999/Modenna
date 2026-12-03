@@ -1,0 +1,31 @@
+name: Spatial Flow 003 Desktop Studio
+on:
+  push:
+    branches: [modenna-spatial-flow-003]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - run: test "$(git hash-object prototypes/engine/masterpiece-074.js)" = d5f40aa96548aa54596dfacd091fbc071a0c93c9
+      - run: sh spatial/studio-003/build.sh
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Check both specimens and the order route
+        run: |
+          python -m http.server 8080 --bind 127.0.0.1 --directory flow-003-site &
+          python tests/spatial_flow_003.py ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-003-${{ matrix.browser }}
+          path: artifacts/flow-003/
+          retention-days: 7

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e6e5df"><title>Игорь Ветров · Modenna Studio</title>
+<link rel="stylesheet" href="studio.css">
+<script defer src="../../prototypes/engine/masterpiece-074.js"></script>
+<script defer src="specimen.js"></script><script defer src="studio.js"></script>
+</head>
+<body>
+<header><a class="brand" href="../../">modenna<span>.</span></a><span class="division">Studio</span><a class="back" href="../../#orders">← Заказы</a></header>
+<main>
+<div class="intro"><div><p class="meta">MDN-2484 · Фотограф</p><h1>Игорь Ветров</h1></div><div class="modes" role="group" aria-label="Режим просмотра"><button id="solo" aria-pressed="true">Макет</button><button id="compare" aria-pressed="false">Сравнить</button></div></div>
+<section class="desk" aria-label="Рабочий холст">
+<div class="canvas">
+<figure id="reference" hidden><figcaption>Эталон <small>Masterpiece 074</small></figcaption><iframe title="Эталон Masterpiece 074"></iframe></figure>
+<figure><figcaption>Рабочий макет <small>Studio</small></figcaption><iframe id="working" title="Рабочая визитка"></iframe></figure>
+</div>
+<aside><button id="tools" aria-expanded="false" aria-controls="panel"><span class="sliders" aria-hidden="true">☷</span><span>Инструменты</span></button>
+<div id="panel" hidden><h2>Обложка</h2><label>Имя<input id="name" maxlength="70"></label><label>Подпись<input id="role" maxlength="90"></label><button id="reset" disabled>Вернуть эталонный текст</button></div></aside>
+</section>
+<footer><span>Нажми на имя или подпись в рабочем макете.</span><span id="feedback" role="status">Черновик в этой вкладке</span></footer>
+</main></body></html>
