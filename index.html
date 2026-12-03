@@ -1722,6 +1722,12 @@ body[data-theme] #v-builder .bStage .phone{max-width:calc(100% - 12px)}
 body[data-theme] #v-builder .vhead #bSelect{max-width:100%;min-width:0!important}
 }
 </style>
+<style id="signature-062">
+/* Accessible names stay on original controls; glyphs do not replace labels. */
+body[data-theme] #opRoot :is(#sideOpen,#sideClose,#logout,#notifBtn,#soundBtn,#sigMore060){align-items:center;justify-content:center;gap:5px}
+body[data-theme] #v-builder .screenNav .ib{font-family:system-ui;font-weight:500;min-width:40px;min-height:40px}
+body[data-theme] #opRoot :is(#sideOpen,#sideClose,#logout,#notifBtn,#soundBtn)::before{width:18px;height:18px}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
@@ -2155,7 +2161,7 @@ body[data-theme] #v-builder .vhead #bSelect{max-width:100%;min-width:0!important
     <div class="sideQuick">
       <button class="ib" type="button" id="qBoard" title="Совет директоров">🏛 Совет</button>
       <button class="ib" type="button" id="qClient" title="Клиентский сайт">👤 Клиент</button>
-      <button class="ib sideClose" type="button" id="sideClose">☰</button>
+      <button class="ib sideClose" type="button" id="sideClose" aria-label="Закрыть навигацию">☰</button>
     </div>
   </div>
   <nav class="nav" id="opNav">
@@ -2174,20 +2180,20 @@ body[data-theme] #v-builder .vhead #bSelect{max-width:100%;min-width:0!important
     <div class="meCard">
       <span class="meAva">АМ</span>
       <div><b>Алексей Морев</b><small>старший оператор</small></div>
-      <button class="ib" type="button" id="logout" title="Выйти на сайт">⎋</button>
+      <button class="ib" type="button" id="logout" aria-label="Выйти на клиентский сайт" title="Выйти на сайт">⎋</button>
     </div>
   </div>
 </aside>
 
 <div class="opBody">
   <header class="top">
-    <button class="ib sideOpen" type="button" id="sideOpen">☰</button>
+    <button class="ib sideOpen" type="button" id="sideOpen" aria-label="Открыть навигацию">☰</button>
     <div class="pageTitle"><b id="ptTitle">Пульт</b><small>операторская</small></div>
     <div class="gsearch"><input id="gsearch" placeholder="Поиск: имя, №, услуга…" autocomplete="off"></div>
     <span class="clock" id="clock">—</span>
     <span class="dbStatus" id="dbStatus" title="Локальная БД · экспорт JSON в доке" role="status" aria-live="polite"><i></i>БД: —</span>
     <button class="ib soundBtn" type="button" id="soundBtn">🔊 <span>Звук вкл</span></button>
-    <button class="ib notifBtn" type="button" id="notifBtn" title="События">🔔 <b id="notifN">0</b></button>
+    <button class="ib notifBtn" type="button" id="notifBtn" aria-label="События" title="События">🔔 <b id="notifN">0</b></button>
     <button class="btn sm" type="button" id="newIntake">＋ Заявка</button>
     <button class="fchip flowChip" type="button" id="flowChip" title="Генератор тестовых заявок каждые 20 секунд">Тест-поток <b>20с</b></button>
     <div class="slaSet">тревога SLA <div class="stepper"><button type="button" id="slaMinus">−</button><b id="slaVal">6ч</b><button type="button" id="slaPlus">+</button></div></div>
@@ -5945,7 +5951,7 @@ function renderBuilder(){
       '<div class="bStage">'+
         '<div class="devToggle" id="bDev"><button type="button" class="on" data-dev="phone">Телефон</button><button type="button" data-dev="desk">Комп</button></div>'+
         '<div class="phone" id="bPhone"></div><div class="deskFrame" id="bDesk" hidden></div>'+
-        '<div class="screenNav"><button class="ib" type="button" id="bPrev">←</button><b id="bCounter">1 / 9</b><button class="ib" type="button" id="bNext">→</button></div>'+
+        '<div class="screenNav"><button class="ib" type="button" id="bPrev" aria-label="Предыдущий экран">←</button><b id="bCounter">1 / 9</b><button class="ib" type="button" id="bNext" aria-label="Следующий экран">→</button></div>'+
         '<div class="bStats"><span>экранов: <b id="bScrN">0</b></span><span>вес: <b id="bWeight">—</b></span><span>сборка: <b id="bMs">—</b></span><span>лидов: <b id="bLeads">0</b></span><span>обложка: <b id="bCoverNow">'+COVERS[o.cover||'ava'].t+'</b></span><span>переход: <b id="bTransNow">'+TRANS[o.trans||'swipe'].t+'</b></span></div>'+
         '<div class="pubLink" id="bPub"'+(o.status==='live'?'':' hidden')+'><code title="Планируемый адрес; онлайн-публикация не подключена">https://modenna.cards/'+esc(o.slug)+'</code><button class="ib" type="button" id="bCopy" title="Копировать планируемый адрес">⧉</button></div>'+
         '<div class="bActions"><button class="btn ghost sm" type="button" id="bHtml">⬇ HTML</button><button class="btn ghost sm" type="button" id="bJson">⬇ JSON</button><button class="btn ghost sm" type="button" id="bShow">▶ Показ</button>'+
