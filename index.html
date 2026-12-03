@@ -4884,7 +4884,14 @@ function copyText(t){
 function ensureLive(o){
   if(!DB.subs.find(s=>s.orderNo===o.no))DB.subs.push({orderNo:o.no,name:o.name,plan:o.tariff,monthly:TARIFFS[o.tariff].monthly,active:true});
 }
+/* Precision 039: archive instead of destructive order removal. */
+function archive039(list){
+  const orders=list.filter(o=>DB.orders.includes(o)&&o.status!=='cancelled');if(!orders.length)return false;
+  if(!confirm('Перенести '+orders.length+' заявок в архив? История, лиды и платежи сохранятся; подписки будут остановлены.'))return false;
+  for(const o of orders){o.archive039={ts:Date.now(),prev:o.status};o.status='cancelled';o.history.push({ts:Date.now(),txt:'Заявка архивирована · платежи сохранены'});}return true;
+}
 function moveOrder(o,st){
+  if(o.archive039&&st!=='cancelled'){if(st==='live'){toast('Сначала верните архивную заявку в правки','⚠️');return;}if(!confirm('Вернуть заявку из архива? Подписка останется на паузе до ручного включения.'))return;delete o.archive039;}
   if(st==='live'){openGate(o);return}
   const prev=o.status;
   o.status=st;o.history.push({ts:Date.now(),txt:'Статус: '+ST[prev].t+' → '+ST[st].t});
@@ -5088,7 +5095,7 @@ function filteredOrders(){
 }
 function renderOrders(){
   const v=$('#v-orders'),f=UI.filters,arr=filteredOrders();
-  const chips=[['all','Все'],['new','Новые'],['build','Сборка'],['review','Превью'],['fix','Правки'],['live','Live']]
+  const chips=[['all','Все'],['new','Новые'],['build','Сборка'],['review','Превью'],['fix','Правки'],['live','Live'],['cancelled','Архив / отменённые']]
     .map(c=>'<button class="fchip'+(f.status===c[0]?' on':'')+'" type="button" data-st="'+c[0]+'">'+c[1]+'</button>').join('');
   const saved=DB.views.map(x=>'<span class="svChip" data-view-id="'+x.id+'">★ '+esc(x.name)+'<button type="button" data-view-del="'+x.id+'" aria-label="Удалить вид">✕</button></span>').join('');
   const filters='<div class="filters">'+
@@ -5103,7 +5110,7 @@ function renderOrders(){
     '<button class="btn line sm" type="button" id="svSave">＋ Сохранить текущий вид</button>'+
     '<input id="svName" placeholder="Название вида" maxlength="24" hidden style="width:180px"></div>';
   let body='';
-  if(f.mode==='kanban'){
+  if(f.mode==='kanban'&&f.status!=='cancelled'){
     body='<div class="kanban">'+KCOLS.map(c=>{
       const items=arr.filter(o=>o.status===c.id);
       return '<div class="kcol" data-col="'+c.id+'" style="--kh:'+c.h+'"><header><span class="kd"></span>'+c.t+'<span>'+items.length+'</span></header><div class="kBody">'+
@@ -5146,7 +5153,7 @@ function renderOrders(){
     '<select id="bulkSt">'+KCOLS.filter(c=>c.id!=='live').map(c=>'<option value="'+c.id+'">→ '+c.t+'</option>').join('')+'</select>'+
     '<button class="btn sm" type="button" id="bulkApply">Применить статус</button>'+
     '<button class="btn ghost sm" type="button" id="bulkPaid">₽ Отметить оплату</button>'+
-    '<button class="btn line sm" type="button" id="bulkDel">🗑 Удалить</button>'+
+    '<button class="btn line sm" type="button" id="bulkDel">Архивировать</button>'+
     '<button class="btn line sm" type="button" id="bulkClear">Снять выделение</button></div>':'';
   v.innerHTML='<div class="vhead"><div><h2>Заявки</h2><p>'+arr.length+' в выборке · публикация только через антислоп-шлюз 🛡</p></div><button class="btn sm" type="button" id="ordNew">＋ Приём заявки</button></div>'+filters+bulk+body;
   $('#ordNew').onclick=()=>openModal('intakeModal');
@@ -5202,6 +5209,7 @@ function renderOrders(){
     $('#bulkApply').onclick=()=>{
       const st=$('#bulkSt').value;
       const snapshot=UI.sel.map(id=>{const o=DB.orders.find(x=>x.id===id);return o?{o:o,prev:o.status}:null}).filter(Boolean);
+      if(snapshot.some(s=>s.o.archive039)){toast('Архивные заявки возвращаются индивидуально через карточку','⚠️');return;}
       snapshot.forEach(s=>{s.o.status=st;s.o.history.push({ts:Date.now(),txt:'Массово: '+ST[s.prev].t+' → '+ST[st].t})});
       const n=snapshot.length;UI.sel=[];commit();snd.ok();
       toast(n+' заявок → '+ST[st].t+' · публикация — только через шлюз','◫',()=>{snapshot.forEach(s=>{s.o.status=s.prev});commit()});
@@ -5220,10 +5228,8 @@ function renderOrders(){
       toast(n+' оплат проведено в финансы','₽',()=>{added.forEach(a=>{a.o.paid=false;a.o.txId=null;DB.tx=DB.tx.filter(x=>x.id!==a.t.id)});commit()});
     };
     $('#bulkDel').onclick=()=>{
-      const removed=UI.sel.map(id=>({i:DB.orders.findIndex(x=>x.id===id),o:DB.orders.find(x=>x.id===id)})).filter(x=>x.o);
-      removed.sort((a,b)=>b.i-a.i).forEach(x=>DB.orders.splice(x.i,1));
-      const n=removed.length;UI.sel=[];commit();
-      toast(n+' заявок удалено','🗑',()=>{removed.slice().sort((a,b)=>a.i-b.i).forEach(x=>DB.orders.splice(Math.min(x.i,DB.orders.length),0,x.o));commit()});
+      const selected=UI.sel.map(id=>DB.orders.find(x=>x.id===id)).filter(Boolean);
+      if(archive039(selected)){UI.sel=[];commit();toast('Заявки в архиве','✓');}
     };
   }
   $$('#v-orders .kCard').forEach(c=>{
@@ -5282,7 +5288,7 @@ function fillDrawer(id){
     '<button class="btn ghost sm" type="button" data-act="html">⬇ HTML</button>'+
     (o.status!=='live'?'<button class="btn ghost sm" type="button" data-act="publish">🛡 Шлюз → публикация</button>':'<button class="btn ghost sm" type="button" data-act="show">▶ Показ</button>')+
     '<button class="btn ghost sm" type="button" data-act="pay">'+(o.paid?'↩ Отменить оплату':'₽ Отметить оплату')+'</button>'+
-    '<button class="btn line sm" type="button" data-act="del">🗑 Удалить</button>';
+    (o.status==='cancelled'?'<button class="btn line sm" type="button" data-act="restore039">Вернуть в правки</button>':'<button class="btn line sm" type="button" data-act="del">Архивировать</button>');
   $$('#dBody [data-setst]').forEach(b=>b.onclick=()=>{if(o.status!==b.dataset.setst)moveOrder(o,b.dataset.setst)});
   $$('#dBody [data-copy]').forEach(b=>b.onclick=()=>copyText(b.dataset.copy));
   $('#dFoot').onclick=e=>{
@@ -5305,11 +5311,8 @@ function fillDrawer(id){
         commit();toast('Оплата отменена, проводка удалена','↩');
       }
     }
-    if(act==='del'){
-      const idx=DB.orders.indexOf(o);
-      DB.orders.splice(idx,1);closeDrawer();commit();
-      toast('Заявка '+o.no+' удалена','🗑',()=>{DB.orders.splice(Math.min(idx,DB.orders.length),0,o);commit()});
-    }
+    if(act==='restore039')moveOrder(o,'fix');
+    if(act==='del'&&archive039([o])){closeDrawer();commit();toast('Заявка '+o.no+' в архиве','✓');}
   };
 }
 
