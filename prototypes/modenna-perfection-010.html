@@ -355,7 +355,12 @@ tbody tr:hover{background:var(--shine)}
 .l7Context p,.l7Bar small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .l7Context h3{margin:0}.l7Status{min-height:1em;font-size:12px;color:var(--muted)}
 /* 008 hotfix: editor toolbar may exceed viewport; avoid sticky overflow. */
-.dsPreview:has([data-l7-token]){position:static}
+.dsPreview:has([data-l7-token]){position:static;overflow-anchor:none}
+#drawer:has([data-l7-token]){animation:none;scroll-behavior:auto!important;overflow-anchor:none}
+#drawer:has([data-l7-token])>.owHead{position:relative;top:auto}
+#dsPreview:has([data-l7-token]) .l7Context{min-width:0;margin-top:12px}
+#dsPreview:has([data-l7-token]) .lpStage{overflow-anchor:none}
+#dsPreview:has([data-l7-token]) .lpFrame{flex-shrink:0}
 
 /* Perfection 009 — accessible contextual photo controls. */
 .l9Controls{display:grid;gap:8px;min-width:0}
@@ -3514,7 +3519,7 @@ function l7Bridge(token,allowed,initial){
   el.dataset.l7Element=key;el.tabIndex=0;
   el.setAttribute('aria-label','Выбрать: '+key);nodes.push(el);
  }
- const style=document.createElement('style');style.textContent='[data-l7-element]{cursor:pointer}[data-l7-element]:focus-visible,[data-l7-picked="1"]{outline:2px solid #6db8ff!important;outline-offset:-2px;box-shadow:inset 0 0 0 1px #0e253f!important}';document.head.append(style);
+ const style=document.createElement('style');style.textContent='html,body,.wrap,.vp,.cardScr{overflow-anchor:none;scroll-behavior:auto!important}.cover,.cover .cvAva,.cover .cvPhoto,.cover img{animation:none!important;transition:none!important}[data-l7-element]{cursor:pointer}[data-l7-element]:focus-visible,[data-l7-picked="1"]{outline:2px solid #6db8ff!important;outline-offset:-2px;box-shadow:inset 0 0 0 1px #0e253f!important}';document.head.append(style);
  for(const el of document.querySelectorAll('.csSec[data-sec],.cardScr[data-scr]')){
   const key=el.dataset.sec||el.dataset.scr;if(key!=='single')mark(el,key);
  }
@@ -3574,7 +3579,7 @@ dsPreview=function(d){
  if(l7ModeId!==o.id){l7Active=null;return '<div class="l7Bar"><button type="button" data-l7-toggle>Live Editor · выбрать элементы</button><small>Редактирование непосредственно на макете.</small></div>'+l7OldPreview(d)}
  const token='l7-'+(++l7Serial);l7Active={id:o.id,token};
  const panel=l7Context(d);
- return '<div class="l7Bar"><button type="button" data-l7-toggle>Режим просмотра · выйти из выбора</button><div class="l7Context" id="l7Context">'+panel+'</div></div>'+l7Frame(d,token)+'<p class="lpLegend">Формат '+esc(d.fmt)+' · '+d.modules.length+' / '+d.maxScreens+' модулей</p>';
+ return '<div class="l7Bar"><button type="button" data-l7-toggle>Режим просмотра · выйти из выбора</button></div>'+l7Frame(d,token)+'<div class="l7Context" id="l7Context">'+panel+'</div><p class="lpLegend">Формат '+esc(d.fmt)+' · '+d.modules.length+' / '+d.maxScreens+' модулей</p>';
 };
 function l7Order(){const o=find(selected);return o&&!locked&&o.stage<4&&owTab==='studio'&&l7ModeId===o.id&&l7Active?.id===o.id?o:null}
 function l7Select(key){
