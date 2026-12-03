@@ -14,7 +14,7 @@ dialog{background:#f1f3eb;color:var(--ink);border:1px solid white;border-radius:
 @media(max-width:950px){.wrap{padding-inline:24px}.layout{grid-template-columns:154px minmax(0,1fr);gap:22px}.hero,.sheet{padding:20px}.hero{min-height:310px}}
 @media(max-width:720px){body{background:radial-gradient(ellipse at 82% 8%,#cfdfd2,transparent 47%),#e9e9e3}.wrap{padding:0 17px calc(88px + env(safe-area-inset-bottom))}.top{min-height:65px}.top-meta,.rail,.steps{display:none}.layout{display:block;margin-top:24px}.stage h1{font-size:clamp(39px,12vw,70px)}.stage-head{margin-bottom:15px}.content{grid-template-columns:minmax(0,1fr);gap:12px}.hero,.sheet{border-radius:24px}.hero{min-height:230px;padding:19px}.hero h2{font-size:35px}.sheet{padding:17px}.sheet h2{font-size:28px}.contour{width:300px;top:-55px;right:-35px}.trail{margin-bottom:4px}.mobile-dock{position:fixed;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));gap:3px;max-width:570px;margin:auto;padding:5px;background:#f5f8eeeb;border:1px solid #fffc;border-radius:23px;box-shadow:0 10px 38px #1f382644;backdrop-filter:blur(18px)}.mobile-dock button{display:grid;gap:2px;justify-items:center;justify-content:center;min-height:51px;border-radius:17px;padding:3px;font-size:10px}.mobile-dock button[aria-current="page"]{background:#d4e4d7;border-color:#bacdbf}.directory{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.mock-card{gap:5px;padding:22px;min-height:145px}.mock-card[data-skin="paper"]{background:#eee8d9;color:#2d3730;border-color:#c8bda5}.mock-card[data-skin="paper"] small{color:#48574a}.mock-card[data-skin="ink"]{background:#252b36;color:#f6eeff;border-color:#616a82}.mock-card[data-skin="ink"] small{color:#e2dbe9}.mock-card[data-skin="paper"] button:focus-visible{outline-color:#264c39!important}.specimen-id{display:block;color:inherit;opacity:.8;font-size:12px;letter-spacing:.14em}.studio-tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.studio-tools button{border:1px solid var(--line);border-radius:11px;padding:8px;min-height:44px;background:#fff9}.studio-tools button[aria-pressed=true]{background:#d6e5d7;border-color:#9bb6a2}.studio-actions{display:flex;flex-wrap:wrap;gap:8px}.studio-actions button:disabled{opacity:.55;cursor:default}</style>
+.mock-card{gap:5px;padding:22px;min-height:145px}.mock-card[data-skin="paper"]{background:#eee8d9;color:#2d3730;border-color:#c8bda5}.mock-card[data-skin="paper"] small{color:#48574a}.mock-card[data-skin="ink"]{background:#252b36;color:#f6eeff;border-color:#616a82}.mock-card[data-skin="ink"] small{color:#e2dbe9}.mock-card[data-skin="paper"] button:focus-visible{outline-color:#264c39!important}.specimen-id{display:block;color:inherit;opacity:.8;font-size:12px;letter-spacing:.14em}.studio-tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.studio-tools button{border:1px solid var(--line);border-radius:11px;padding:8px;min-height:44px;background:#fff9}.studio-tools button[aria-pressed=true]{background:#d6e5d7;border-color:#9bb6a2}.studio-actions{display:flex;flex-wrap:wrap;gap:8px}.studio-actions button:disabled{opacity:.55;cursor:default}.portrait:not([hidden]){display:block;width:60px;height:60px;object-fit:cover;border-radius:20px;border:1px solid #fff9;margin:0 0 8px}.specimen-face{min-height:110px}.specimen-back{display:grid;align-content:center;gap:8px}.specimen-face.slide{animation:specSlide .28s ease-out both}.specimen-face.fade{animation:specFade .28s ease-out both}@keyframes specSlide{from{transform:translateX(12px);opacity:0}to{transform:none;opacity:1}}@keyframes specFade{from{opacity:0}to{opacity:1}}.mock-card+.linebtn{margin-top:8px}.studio-media{padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.studio-media summary{cursor:pointer;min-height:36px;padding:7px 0}.studio-media select{min-height:44px;width:100%;padding:8px;border:1px solid var(--line);border-radius:11px;background:#fcfcf6;color:var(--ink);font:inherit}.studio-media input[type=file]{font-size:13px;overflow:hidden}.studio-media .muted{margin:0}@media(prefers-reduced-motion:reduce){.specimen-face.slide,.specimen-face.fade{animation:none}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -40,7 +40,7 @@ const cards={
   Studio:{tag:'МАКЕТ / №031',title:'Редактируй саму визитку.',body:'Нажми на имя или подпись прямо в макете. Стиль и порядок блоков меняются сразу; это демочерновик.',cta:'К проверке',target:'Quality',heading:'Макет визитки'},
   Quality:{tag:'КОНТРОЛЬ / №031',title:'Перед выдачей.',body:'Отдельный спокойный экран для последней проверки, а не ещё одна панель внутри редактора.',cta:'Вернуться в Studio',target:'Studio',heading:'Лист проверки'}
 };
-let current='Пульт', draft={name:'Анна Ветрова',role:'Дизайнер интерьеров',skin:'atelier',order:'profile-first'};
+let current='Пульт', draft={name:'Анна Ветрова',role:'Дизайнер интерьеров',skin:'atelier',order:'profile-first',photo:null,motion:'slide'};
 const original={...draft}; const checked=new Set();
 function node(tag,cls,val){const n=document.createElement(tag);if(cls)n.className=cls;if(val!==undefined)n.textContent=val;return n}
 function navBtn(title){const b=node('button','',undefined);b.type='button';b.innerHTML=icon(title);b.append(node('span','',title));if(title==='Разделы')b.dataset.openDirectory='';else b.dataset.go=title;return b}
@@ -62,10 +62,17 @@ function setSection(s,focus=false){
   v.append(h,a);if(focus){$('#section-title').focus({preventScroll:true});window.scrollTo(0,0)}
 }
 const appearanceHistory=[];
+let photoRequest=0;
 function renderEditor(a){
   const card=node('div','mock-card'), form=node('div','edit'), profile=node('div','mock-profile');
   const control=node('div','studio-tools'),actions=node('div','studio-actions');
   const signature=node('span','specimen-id','MODENNA · №031');
+  const portrait=node('img','portrait');portrait.alt='Фото в демовизитке';portrait.hidden=true;
+  const front=node('div','specimen-face'),back=node('div','specimen-face specimen-back');
+  back.append(node('span','specimen-id','ВИЗИТКА · ВТОРАЯ СТОРОНА'),node('strong','','Обо мне'),node('small','','Демонстрационная страница контакта. Данные не опубликованы.'));
+  const faceBtn=node('button','linebtn','Показать вторую сторону');faceBtn.type='button';
+  let onBack=false;
+  front.append(portrait);card.append(front);
   const status=node('p','muted');status.setAttribute('role','status');status.style.margin='0';
   control.setAttribute('role','group');control.setAttribute('aria-label','Стиль визитки');
   const reset=node('button','linebtn','Сбросить демоправки'),undo=node('button','linebtn','Отменить оформление'),move=node('button','linebtn');
@@ -79,10 +86,13 @@ function renderEditor(a){
   function update(message){
     card.dataset.skin=draft.skin;
     const profileFirst=draft.order==='profile-first';
-    if(card.firstElementChild!==(profileFirst?profile:signature))card.replaceChildren(...(profileFirst?[profile,signature]:[signature,profile]));
+    if(front.children[1]!==(profileFirst?profile:signature))front.replaceChildren(portrait,...(profileFirst?[profile,signature]:[signature,profile]));
     move.textContent=profileFirst?'Поднять подпись ателье':'Опустить подпись ателье';
     undo.disabled=!appearanceHistory.length;
     Array.from(control.children).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===draft.skin)));
+    portrait.hidden=!draft.photo;
+    if(draft.photo&&portrait.getAttribute('src')!==draft.photo)portrait.src=draft.photo;
+    if(!draft.photo)portrait.removeAttribute('src');
     if(message)status.textContent=message;
   }
   for(const [key,label,max] of [['name','Имя',70],['role','Подпись',90]]){
@@ -91,11 +101,36 @@ function renderEditor(a){
     const l=node('label','',label),input=node('input');input.type='text';input.value=draft[key];input.maxLength=max;
     preview.addEventListener('click',()=>input.focus());input.addEventListener('input',()=>{draft[key]=input.value;preview.firstElementChild.textContent=input.value||label});l.append(input);form.append(l);profile.append(preview);
   }
+  const media=node('details','studio-media'),summary=node('summary','','Фото и переходы');
+  const fields=node('div','edit'),photoLabel=node('label','','Фото визитки'),picker=node('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';
+  const remove=node('button','linebtn','Убрать фото');remove.type='button';remove.disabled=!draft.photo;
+  const motionLabel=node('label','','Переход между сторонами'),motion=node('select');motion.setAttribute('aria-label','Переход между сторонами');
+  for(const [code,label] of [['slide','Сдвиг'],['fade','Растворение'],['none','Без анимации']]){
+    const option=node('option','',label);option.value=code;motion.append(option)
+  }
+  motion.value=draft.motion;motion.addEventListener('change',()=>{draft.motion=motion.value;status.textContent='Переход: '+motion.selectedOptions[0].textContent});
+  function clearPhoto(){photoRequest++;if(draft.photo)URL.revokeObjectURL(draft.photo);draft.photo=null;picker.value='';remove.disabled=true;update('Фото убрано')}
+  remove.addEventListener('click',()=>{clearPhoto();picker.focus()});
+  picker.addEventListener('change',async()=>{
+    const file=picker.files?.[0],ticket=++photoRequest;if(!file)return;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>4*1024*1024||!file.size){status.textContent='Выбери JPEG, PNG или WebP до 4 МБ.';picker.value='';return}
+    const url=URL.createObjectURL(file),img=new Image();img.src=url;
+    try{await img.decode()}catch{URL.revokeObjectURL(url);if(ticket===photoRequest&&picker.isConnected){status.textContent='Фото не удалось прочитать.';picker.value=''}return}
+    if(ticket!==photoRequest||!picker.isConnected){URL.revokeObjectURL(url);return}
+    if(draft.photo)URL.revokeObjectURL(draft.photo);draft.photo=url;remove.disabled=false;update('Фото добавлено в локальный черновик');
+  });
+  faceBtn.addEventListener('click',()=>{
+    onBack=!onBack;const face=onBack?back:front;face.classList.remove('slide','fade');card.replaceChildren(face);void face.offsetWidth;
+    if(draft.motion!=='none')face.classList.add(draft.motion);
+    faceBtn.textContent=onBack?'Показать первую сторону':'Показать вторую сторону';status.textContent=onBack?'Открыта вторая сторона':'Открыта первая сторона';
+  });
+  photoLabel.append(picker);motionLabel.append(motion);
+  fields.append(photoLabel,remove,motionLabel,node('p','muted','Фото остаётся в этом браузере до обновления страницы. На сервер не отправляется.'));media.append(summary,fields);
   move.type=undo.type=reset.type='button';
   move.addEventListener('click',()=>{remember();draft.order=draft.order==='profile-first'?'signature-first':'profile-first';update('Порядок блоков изменён')});
   undo.addEventListener('click',()=>{const prev=appearanceHistory.pop();if(prev){Object.assign(draft,prev);update('Последнее изменение оформления отменено');if(undo.disabled)move.focus()}});
-  reset.addEventListener('click',()=>{draft={...original};appearanceHistory.length=0;setSection('Studio');$('#view input').focus()});
-  actions.append(move,undo,reset);form.append(actions,status);a.append(card,control,form);update('');
+  reset.addEventListener('click',()=>{photoRequest++;if(draft.photo)URL.revokeObjectURL(draft.photo);draft={...original};appearanceHistory.length=0;setSection('Studio');$('#view input').focus()});
+  actions.append(move,undo,reset);form.append(actions,media,status);a.append(card,faceBtn,control,form);update('');
 }
 function renderQuality(a){
   const items=['Имя и подпись','Читаемость макета','Готовность к выдаче'];
