@@ -2674,6 +2674,9 @@ function toast(msg,ico,undoFn,ms){
 
 /* ═════════ 5 · ДВИЖОК СБОРКИ ВИЗИТОК ═════════ */
 const CARD_CSS=[
+/* Masterpiece 070: identical sizing in preview and standalone delivery. */
+'.cardScr,.cardScr::before,.cardScr::after,.cardScr *,.cardScr *::before,.cardScr *::after{box-sizing:border-box}',
+'.cardScr{overflow-wrap:anywhere;min-width:0}',
 '.cardScr{--ca:#7c5cff;--cb:#ff4d8d;--cbg:#120e20;--cink:#f2eeff;--cr:22px;--cts:1;--cglow:1;position:relative;flex:0 0 100%;width:100%;height:100%;overflow-y:auto;overflow-x:hidden;background:var(--cbg);background:radial-gradient(120% 80% at 50% -10%,color-mix(in srgb,var(--ca) 24%,var(--cbg)),var(--cbg) 62%);color:var(--cink);font-family:Manrope,system-ui,sans-serif;font-size:calc(13.5px*var(--cts));line-height:1.5;padding:calc(22px*var(--cts)) calc(18px*var(--cts)) calc(34px*var(--cts));display:flex;flex-direction:column;gap:calc(12px*var(--cts));scrollbar-width:thin;scrollbar-color:var(--ca) transparent}',
 '.cardScr::-webkit-scrollbar{width:5px}.cardScr::-webkit-scrollbar-thumb{background:var(--ca);border-radius:9px}',
 '.cardScr.csGrain::after{content:"";position:absolute;inset:0;z-index:5;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'120\' height=\'120\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.85\' numOctaves=\'2\'/%3E%3C/filter%3E%3Crect width=\'120\' height=\'120\' filter=\'url(%23n)\' opacity=\'.55\'/%3E%3C/svg%3E");opacity:.08;pointer-events:none;mix-blend-mode:overlay}',
@@ -4153,7 +4156,7 @@ function standaloneRuntime(){
   }
   function dotsSync(){
     var bs=document.querySelectorAll('.dots button');
-    for(var j=0;j<bs.length;j++){bs[j].className=(j===i)?'on':'';}
+    for(var j=0;j<bs.length;j++){bs[j].className=(j===i)?'on':'';if(j===i)bs[j].setAttribute('aria-current','true');else bs[j].removeAttribute('aria-current');}
   }
   function apply(){
     if(slides){
@@ -4167,8 +4170,8 @@ function standaloneRuntime(){
   for(var q=0;q<db.length;q++){(function(b){b.addEventListener('click',function(){go(parseInt(b.getAttribute('data-i'),10)||0);});})(db[q]);}
   var sx=0,sy=0,dx=0,lock=null,drag=false;
   vp.addEventListener('pointerdown',function(e){
-    if(!e.target||!e.target.closest)return;
-    if(e.target.closest('button,select,input,a'))return;
+    if(n<2||!e.target||!e.target.closest)return;
+    if(e.target.closest('button,select,input,a,textarea,label,[contenteditable]'))return;
     sx=e.clientX;sy=e.clientY;dx=0;lock=null;drag=true;
     if(slides)tr.style.transition='none';
   });
@@ -4185,6 +4188,7 @@ function standaloneRuntime(){
   },{passive:false});
   function end(){
     if(!drag)return;drag=false;
+    if(slides)tr.style.transition='';
     if(dragEl){dragEl.style.transition='';dragEl.style.transform='';dragEl=null;}
     if(lock==='h'){
       if(slides){tr.style.transition='';if(dx<-50)go(i+1);else if(dx>50)go(i-1);else go(i);}
@@ -4217,7 +4221,7 @@ function standaloneRuntime(){
     var vc=e.target.closest('[data-vcard]');
     if(vc){var a=document.querySelector('#vcardLink');if(a){a.click();}return;}
   });
-  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);});
+  document.addEventListener('keydown',function(e){if(n<2||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target&&e.target.closest&&e.target.closest('input,select,textarea,[contenteditable]'))return;if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1);});
   apply();
 }
 function standalone(d){
@@ -4232,12 +4236,12 @@ function standalone(d){
    +'<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Manrope:wght@400;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">'
    +'<style>'+CARD_CSS
    +'\nhtml,body{margin:0;height:100%;background:#0b0814;font-family:Manrope,system-ui}'
-   +'.wrap{max-width:430px;margin:0 auto;height:100%;display:flex;flex-direction:column}'
-   +'.vp{flex:1;overflow:hidden;touch-action:pan-y;position:relative}'
+   +'.wrap{max-width:430px;margin:0 auto;height:100%;height:100dvh;display:flex;flex-direction:column}'
+   +'.vp{flex:1;min-height:0;overflow:hidden;touch-action:pan-y;position:relative}'
    +'.tr{display:flex;height:100%;transition:transform .4s cubic-bezier(.2,.8,.25,1)}'
-   +'.dots{display:flex;gap:6px;justify-content:center;padding:12px}'
-   +'.dots button{width:8px;height:8px;border-radius:99px;border:0;background:#3a3355;cursor:pointer;padding:0}'
-   +'.dots button.on{width:22px;background:linear-gradient(90deg,#7c5cff,#ff4d8d)}'
+   +'.dots{display:flex;gap:2px;justify-content:center;padding:4px 8px max(4px,env(safe-area-inset-bottom))}'
+   +'.dots button{display:grid;place-items:center;min-width:24px;width:24px;height:24px;border:0;background:transparent;cursor:pointer;padding:0}.dots button::before{content:"";width:8px;height:8px;border-radius:99px;background:#736888}.dots button:focus-visible{outline:2px solid #fff;outline-offset:1px;border-radius:8px}'
+   +'.dots button.on::before{width:20px;background:linear-gradient(90deg,#7c5cff,#ff4d8d)}'
    +STAND_TRANS_CSS
    +'</style></head><body>'
    +(d.draft036?'<div role="status" style="position:fixed;z-index:9999;top:0;left:0;right:0;text-align:center;padding:5px;background:#a65c00;color:white;font:700 12px system-ui;pointer-events:none">ЧЕРНОВИК · НЕ ДЛЯ ВЫПУСКА</div>':'')
@@ -4359,6 +4363,7 @@ class Phone{
     };
     this._up=()=>{
       if(!drag)return;drag=false;
+      if(this.isSlide())this.track.style.transition='';
       if(this._dragEl){this._dragEl.style.transition='';this._dragEl.style.transform='';this._dragEl=null}
       if(lock==='h'){
         if(this.isSlide()){
