@@ -1,0 +1,33 @@
+name: Atelier 015 verified local package
+on:
+  push:
+    branches: [distribution/atelier-015]
+    paths: ['.github/workflows/atelier-015-package.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '24d8e3c9b4dadba51224d5f769b220c64f1f681a'
+          persist-credentials: false
+      - name: Verify accepted HTML and package unchanged
+        run: |
+          set -eu
+          src=prototypes/modenna-perfection-015.html
+          test "$(git rev-parse HEAD)" = '24d8e3c9b4dadba51224d5f769b220c64f1f681a'
+          test "$(git hash-object "$src")" = '97b8819748cb6fd055101ed8241549406dee2111'
+          mkdir -p package
+          cp "$src" package/Modenna-Atelier-015.html
+          cd package
+          printf '%s  %s\n' 'f66490deaaadf3c98d926d22ab6f85329522847ed825183907b947b8f3e507b3' 'Modenna-Atelier-015.html' > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Modenna-Atelier-015-local
+          path: package/
+          if-no-files-found: error
+          retention-days: 14
