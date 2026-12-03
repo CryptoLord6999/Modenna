@@ -1710,6 +1710,18 @@ body[data-theme] #opRoot #sigTools060 .gsearch{order:0;flex:1 0 100%;max-width:n
 body[data-theme] #opRoot #sigTools060 :is(.ib,.fchip,.stepper button){min-height:44px}
 }
 </style>
+<style id="signature-061">
+#studioTabs061{display:none}
+@media(max-width:980px){
+body[data-theme] #v-builder #studioTabs061{display:flex;gap:4px;padding:3px;background:var(--bg1);border:1px solid var(--line2);border-radius:6px;position:sticky;top:76px;z-index:8}
+body[data-theme] #studioTabs061 button{flex:1;min-height:44px;padding:6px;border-radius:4px;color:var(--mut);font-weight:550}
+body[data-theme] #studioTabs061 button[aria-pressed=true]{background:var(--bg3);color:var(--ink)}
+body[data-theme] #v-builder[data-studio061=edit] .bStage,body[data-theme] #v-builder[data-studio061=preview] .bCol{display:none}
+body[data-theme] #v-builder .builderGrid{grid-template-columns:minmax(0,1fr)}
+body[data-theme] #v-builder .bStage .phone{max-width:calc(100% - 12px)}
+body[data-theme] #v-builder .vhead #bSelect{max-width:100%;min-width:0!important}
+}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
@@ -5854,6 +5866,15 @@ function renderRecipes041(o){
   panel.innerHTML='<header><span class="pnum">DNA</span><h3>Композиции Modenna</h3></header><div class="cBody"><p class="cvNote">Три авторских направления · без изменения контента, модулей и тарифа.</p><div class="cloneRow"></div></div>';
   const row=panel.querySelector('.cloneRow');for(const [key,r] of Object.entries(RECIPES041)){const b=document.createElement('button');b.type='button';b.dataset.recipe041=key;b.textContent=r.label;b.onclick=()=>{try{if(applyRecipe041(o,key)){renderBuilder();toast('Композиция применена · предыдущий дизайн сохранён','✓')}}catch(e){toast(esc(e.message),'⚠️')}};row.append(b);}col.prepend(panel);
 }
+/* Signature 061: a local view preference, not a database field. */
+let studioMode061='edit',studioOrder061=null;
+function studioTabs061(o){
+  const v=$('#v-builder'),grid=$('.builderGrid',v);if(!grid)return;
+  if(studioOrder061!==o.id){studioOrder061=o.id;studioMode061='edit';}
+  const bar=document.createElement('div');bar.id='studioTabs061';bar.setAttribute('role','group');bar.setAttribute('aria-label','Рабочая область студии');
+  for(const [key,label] of [['edit','Редактор'],['preview','Предпросмотр']]){const b=document.createElement('button');b.type='button';b.dataset.studio061=key;b.textContent=label;b.setAttribute('aria-pressed',String(studioMode061===key));b.onclick=()=>{studioMode061=key;v.dataset.studio061=key;bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(matchMedia('(max-width: 980px)').matches)window.scrollTo({top:0,behavior:'instant'});};bar.append(b);}
+  v.dataset.studio061=studioMode061;v.insertBefore(bar,grid);
+}
 function renderBuilder(){
   const v=$('#v-builder'),o=bOrder();
   if(!o){
@@ -6047,6 +6068,7 @@ function renderBuilder(){
   renderRecipes041(o);
   renderPlan043(o);
   lockBuilder037(o);
+  studioTabs061(o);
 }
 function bPreview(){
   const o=bOrder();
