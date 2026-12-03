@@ -1,0 +1,83 @@
+name: Perfection 008 live typography
+on:
+  push:
+    branches: [modenna-perfection]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  typography:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify all previous tracked files unchanged
+        run: |
+          git merge-base --is-ancestor 9ad3b3096fc2c9cf9fc2f7839217d89bc9f038bd HEAD
+          git diff --exit-code --diff-filter=DMRTUXB 9ad3b3096fc2c9cf9fc2f7839217d89bc9f038bd HEAD
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Genesis 121 checks on 008
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tests/genesis_010.py").resolve()
+          src=p.read_text()
+          assert src.count("modenna-os-010.html")==1
+          src=src.replace("modenna-os-010.html","modenna-perfection-008.html")
+          src=src.replace('page.locator("#theme").click()', 'page.locator("#awSettings summary").click() if not page.locator("#awSettings").evaluate("(el)=>el.open") else None; page.locator("#theme").click()')
+          exec(compile(src,str(p),"exec"),{"__file__":str(p),"__name__":"__main__"})
+          PY
+      - name: Adaptive Workspace 50 checks on 008
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tests/perfection_003.py").resolve()
+          src=p.read_text()
+          assert src.count("modenna-perfection-003.html")==1
+          src=src.replace("modenna-perfection-003.html","modenna-perfection-008.html").replace("KEY==='modenna-os-perfection-003'","KEY==='modenna-os-perfection-008'")
+          exec(compile(src,str(p),"exec"),{"__file__":str(p),"__name__":"__main__"})
+          PY
+      - name: Operator Experience 65 checks on 008
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tests/perfection_004.py").resolve()
+          src=p.read_text()
+          assert src.count("modenna-perfection-004.html")==1
+          src=src.replace("modenna-perfection-004.html","modenna-perfection-008.html").replace("KEY==='modenna-os-perfection-004'","KEY==='modenna-os-perfection-008'")
+          exec(compile(src,str(p),"exec"),{"__file__":str(p),"__name__":"__main__"})
+          PY
+      - name: Executive Experience 47 checks on 008
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tests/perfection_005.py").resolve()
+          src=p.read_text()
+          assert src.count("modenna-perfection-005.html")==1
+          src=src.replace("modenna-perfection-005.html","modenna-perfection-008.html").replace("KEY==='modenna-os-perfection-005'","KEY==='modenna-os-perfection-008'")
+          exec(compile(src,str(p),"exec"),{"__file__":str(p),"__name__":"__main__"})
+          PY
+      - name: Express Creation 47 checks on 008
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tests/perfection_006.py").resolve()
+          src=p.read_text()
+          assert src.count("modenna-perfection-006.html")==1
+          src=src.replace("modenna-perfection-006.html","modenna-perfection-008.html").replace("KEY==='modenna-os-perfection-006'","KEY==='modenna-os-perfection-008'")
+          exec(compile(src,str(p),"exec"),{"__file__":str(p),"__name__":"__main__"})
+          PY
+      - name: Live Editor Core 30 checks on 008
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tests/perfection_007.py").resolve()
+          src=p.read_text()
+          assert src.count("modenna-perfection-007.html")==1
+          src=src.replace("modenna-perfection-007.html","modenna-perfection-008.html").replace("KEY==='modenna-os-perfection-007'","KEY==='modenna-os-perfection-008'")
+          exec(compile(src,str(p),"exec"),{"__file__":str(p),"__name__":"__main__"})
+          PY
+      - run: python tests/perfection_008.py
