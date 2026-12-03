@@ -1516,6 +1516,16 @@ body[data-theme] :is(#opRoot,#clientRoot) .logo span{font-weight:inherit}
 body[data-theme] :is(#opRoot,#clientRoot) .logo small{margin-left:10px;letter-spacing:.04em}
 body[data-theme] :is(#opRoot,#clientRoot) .logo::before{display:none}
 </style>
+<style id="atelier-048">
+/* 048 / Retain semantic text; refine existing line icons and decorative event glyphs. */
+body[data-theme] #opRoot #opNav .navItem .ni{background:none;border:0;box-shadow:none;width:24px;color:var(--mut)}
+body[data-theme] #opRoot #opNav .navItem.on .ni{background:none;border:0;color:var(--vio2)}
+body[data-theme] #opRoot #v-dash .fItem .fi{font-size:0;width:16px;height:24px;background:none;border:0;box-shadow:none;border-radius:0}
+body[data-theme] #opRoot #v-dash .fItem .fi::before{content:"";width:6px;height:6px;border:1px solid var(--dim);border-radius:50%;display:block}
+body[data-theme] #opRoot #v-dash .alert .ai{background:none;border:0;font-size:0;width:22px;height:30px}
+body[data-theme] #opRoot #v-dash .alert .ai::before{content:"!";font:600 16px system-ui;color:var(--warn);border:1px solid currentColor;width:19px;height:19px;display:grid;place-items:center;border-radius:50%}
+body[data-theme] #opRoot :is(.card,.panel)>header :is(.cn,.pnum),body[data-theme] #opRoot #v-dash .card>header .cn{background:none;border:0;box-shadow:none;color:var(--dim);font-weight:400;border-radius:0;padding:0;min-width:20px}
+</style>
 </head>
 
 <body class="clientMode" data-theme="aurora" data-density="normal">
