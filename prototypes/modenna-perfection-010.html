@@ -3960,7 +3960,28 @@ function l9CropCommand(c){
  if(!o||!l9Valid(c)||!dsData(o).photo)return false;
  const d=dsExtract(dsData(o));
  if(c.x===50&&c.y===50&&c.zoom===100)delete d.photoCrop;else d.photoCrop={x:c.x,y:c.y,zoom:c.zoom};
- if(!l8Draft(o,d)){l9ReturnFrame(o);return false}
+ // Preserve the live browsing context across crop-only commands.
+ if(l7Pending(o)){l9ReturnFrame(o);l7Status('Сначала примените расширенные настройки.');return false}
+ const frame=l8FrameCurrent();
+ if(!frame||!frame.isConnected||frame.dataset.l7Token!==l7Active.token){return false}
+ dsRequest++;
+ if(!dsApply(o,d)){l9ReturnFrame(o);l7Status('Кадр не прошёл проверку.');return false}
+ // Update the model and the existing frame from the same validated value.
+ // Selection and other editor fields remain intact; no DB writes.
+ l9ReturnFrame(o);
+ for(const el of $('#l7Context').querySelectorAll('[data-l9-field]')){
+  const k=el.dataset.l9Field;
+  if(!['x','y','zoom'].includes(k))continue;
+  el.value=String(c[k]);
+  const out=$('#l7Context [data-l9-value="'+k+'"]');if(out)out.textContent=c[k]+'%';
+ }
+ // A visible live frame avoids Chromium throttling animation frames for an offscreen iframe.
+ const rect=frame.getBoundingClientRect();
+ const drawer=$('#drawer').getBoundingClientRect();
+ if(rect.top<Math.max(0,drawer.top)||rect.bottom>Math.min(innerHeight,drawer.bottom)){
+  frame.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ }
+ dsMessage('Превью обновлено. Черновик только в памяти страницы; сохраните дизайн.');
  l7Status('Кадр изменён. Сохраните дизайн для создания версии.');return true;
 }
 window.addEventListener('message',e=>{
