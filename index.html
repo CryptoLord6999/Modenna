@@ -3761,21 +3761,25 @@ function coverHtml(d){
   return '<div class="cs cover cover--split"><div class="cvSide">'+photoBlock+'</div><div class="cvMain">'+brand+nameH+role+slog+hint+'</div></div>';
 }
 function screenHtml(id,d){
-  const sv=servicesOf(d),mods=d.modules||ALLMODS;
-  const goTarget=mods.indexOf('book')>=0?'book':(mods.indexOf('contacts')>=0?'contacts':'cover');
+  const sv=servicesOf(d);let mods=(d.modules&&d.modules.length?d.modules:ALLMODS).filter(m=>MODS[m]);
+  if(d.maxScreens)mods=mods.slice(0,d.maxScreens);
+  const goTarget=mods.includes('book')?'book':mods.includes('contacts')?'contacts':'';
+  const cta=(book,contact,ghost=false)=>goTarget?'<button class="csBtn'+(ghost?' csGhost':'')+'" type="button" data-go="'+goTarget+'">'+(goTarget==='book'?book:contact)+' →</button>':'';
   if(id==='cover')return coverHtml(d);
-  if(id==='about')return '<div class="csT">Обо мне</div><p>'+esc(d.about||'Историю о вас оператор напишет из брифа: чем вы полезны, как работаете и почему вам можно доверять. Коротко, по делу, без штампов.')+'</p><div class="csChips">'+String(d.role||'').split('·').map(x=>x.trim()).filter(Boolean).map(x=>'<i>'+esc(x)+'</i>').join('')+'</div><button class="csBtn csGhost" type="button" data-go="'+goTarget+'">Записаться →</button>';
-  if(id==='services')return '<div class="csT">Услуги</div>'+sv.map(s=>'<div class="svRow"><b>'+esc(s.n)+'</b><span class="svP">'+(s.p?rub(s.p):'по запросу')+'</span></div>').join('')+'<p class="csSub">Точный расчёт — после короткого разговора.</p><button class="csBtn" type="button" data-go="'+goTarget+'">Выбрать и записаться →</button>';
-  if(id==='why')return '<div class="csT">Почему я</div>'+((d.slogan||d.about)?'<div class="whyRow"><i>✦</i><span>'+esc(d.slogan||d.about)+'</span></div>':'<div class="csEmptyRev">Преимущества пока не указаны.</div>')+'<button class="csBtn csGhost" type="button" data-go="'+goTarget+'">Связаться →</button>';
+  if(id==='about')return '<div class="csT">Обо мне</div><p>'+esc(d.about||'Историю о вас оператор напишет из брифа: чем вы полезны, как работаете и почему вам можно доверять. Коротко, по делу, без штампов.')+'</p><div class="csChips">'+String(d.role||'').split('·').map(x=>x.trim()).filter(Boolean).map(x=>'<i>'+esc(x)+'</i>').join('')+'</div>'+cta('Запросить запись','Связаться',true);
+  if(id==='services')return '<div class="csT">Услуги</div>'+sv.map(s=>'<div class="svRow"><b>'+esc(s.n)+'</b><span class="svP">'+(s.p?rub(s.p):'по запросу')+'</span></div>').join('')+'<p class="csSub">Точный расчёт — после короткого разговора.</p>'+cta('Выбрать и запросить запись','Уточнить услуги');
+  if(id==='why')return '<div class="csT">Почему я</div>'+((d.slogan||d.about)?'<div class="whyRow"><i>✦</i><span>'+esc(d.slogan||d.about)+'</span></div>':'<div class="csEmptyRev">Преимущества пока не указаны.</div>')+cta('Запросить запись','Связаться',true);
   if(id==='reviews'){
     const rv=(d.reviews||[]).filter(x=>x&&(x.n||x.t));
     if(!rv.length)return '<div class="csT">Отзывы</div><div class="csEmptyRev">Здесь появятся отзывы ваших клиентов — настоящие, с именами. Завод не выдумывает отзывы: раздел включится, когда оператор добавит первый реальный.</div>';
-    return '<div class="csT">Отзывы</div>'+rv.map(r=>'<div class="csRv"><span class="csStars">★★★★★</span><p>«'+esc(r.t)+'»</p><small>'+esc(r.n)+'</small>'+(d.sampleReviews?'<span class="csSample">образец</span>':'')+'</div>').join('');
+    return '<div class="csT">Отзывы</div>'+rv.map(r=>'<div class="csRv"><span class="csStars">'+(d.sampleReviews?'★★★★★':'Отзыв')+'</span><p>«'+esc(r.t)+'»</p><small>'+esc(r.n)+'</small>'+(d.sampleReviews?'<span class="csSample">образец</span>':'')+'</div>').join('');
   }
-  if(id==='promo')return '<div class="csT">Акция</div><div class="prBig">'+esc(d.promoBig||'Акция')+'</div><p>'+esc(d.promo||'Условия акции оператор добавит перед публикацией — конкретные и честные.')+'</p><button class="csBtn" type="button" data-go="'+goTarget+'">Уточнить условия →</button>';
+  if(id==='promo')return '<div class="csT">Акция</div><div class="prBig">'+esc(d.promoBig||'Акция')+'</div><p>'+esc(d.promo||'Условия акции оператор добавит перед публикацией — конкретные и честные.')+'</p>'+cta('Запросить запись','Уточнить условия');
   if(id==='book'){
-    const today=new Date().toISOString().slice(0,10),tomorrow=new Date(Date.now()+864e5).toISOString().slice(0,10);
-    return '<div class="csT">Запись</div><p class="csSub">Услуга → дата → время → заявка в мессенджер. Четыре шага.</p>'+
+    const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+    const isoLocal=x=>[x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');
+    const today=isoLocal(now),tomorrow=isoLocal(next);
+    return '<div class="csT">Запись</div><p class="csSub">Выберите услугу, желаемые дату и время. Время предварительное; запись подтверждает владелец.</p>'+
       '<select class="bkS">'+sv.map(s=>'<option>'+esc(s.n)+(s.p?' · '+rub(s.p):'')+'</option>').join('')+'</select>'+
       '<input type="date" class="bkD" min="'+today+'" value="'+tomorrow+'">'+
       '<div class="bkT">'+['10:00','12:30','15:00','17:30'].map((t,i)=>'<button class="csTm'+(i===1?' csOn':'')+'" type="button" data-tm="'+t+'">'+t+'</button>').join('')+'</div>'+
@@ -3908,7 +3912,8 @@ function standaloneRuntime(){
     if(tm){var bs=tm.parentNode.querySelectorAll('.csTm');for(var j2=0;j2<bs.length;j2++)bs[j2].classList.remove('csOn');tm.classList.add('csOn');return;}
     var bk=e.target.closest('[data-book]');
     if(bk){var s=bk.closest('.cardScr');var svc=s.querySelector('.bkS').value;var d=s.querySelector('.bkD').value;var tt=s.querySelector('.csTm.csOn');var m=s.querySelector('.bkMsg');
-      if(!d||!tt){m.className='bkMsg csWarn';m.textContent='Выберите дату и время';return;}
+      var now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+       if(!svc||!d||d<today||!s.querySelector('.bkD').checkValidity()||!tt){m.className='bkMsg csWarn';m.textContent='Выберите услугу, сегодняшнюю или будущую дату и время';return;}
       var recipient=vp.getAttribute('data-book-to')||'',kind=vp.getAttribute('data-book-kind')||'',text='Запрос записи: '+svc+' · '+d+' · '+tt.getAttribute('data-tm');
       if(!recipient){m.className='bkMsg csWarn';m.textContent='Канал записи не указан. Свяжитесь с владельцем через контакты.';return;}
       m.className='bkMsg csOk';m.textContent='Запрос подготовлен. Отправьте его владельцу; запись не подтверждена.';
@@ -4051,7 +4056,8 @@ class Phone{
       if(bk){
         const scr=bk.closest('.cardScr'),sEl=$('.bkS',scr),dEl=$('.bkD',scr),t=$('.csTm.csOn',scr),msg=$('.bkMsg',scr);
         const date=dEl?dEl.value:'',svc=sEl?sEl.value:'';
-        if(!date||!t){if(msg){msg.className='bkMsg csWarn';msg.textContent='Выберите дату и время'}return}
+        const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+        if(!svc||!date||date<today||!dEl.checkValidity()||!t){if(msg){msg.className='bkMsg csWarn';msg.textContent='Выберите услугу, сегодняшнюю или будущую дату и время'}return}
         if(msg){msg.className='bkMsg csOk';msg.textContent='✓ Запрос сформирован в локальном превью'}
         if(this.opts.onBook)this.opts.onBook({service:svc,date:date,time:t.dataset.tm});
         return;
