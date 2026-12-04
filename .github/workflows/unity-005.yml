@@ -1,0 +1,28 @@
+name: Unity 005 Operator acceptance
+on:
+  push:
+    branches: ['modenna-unity-005']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 unity/check_baseline.py
+      - run: git diff --exit-code e73a9562ec9a6165e9e132c1820c8748130653b3 HEAD -- . ':!spatial/operator-005' ':!.github/workflows/unity-005.yml' ':!docs/unity-005-operator.md' ':!docs/post-unity-010-board.md'
+      - run: python3 -m unittest discover -s pilot -p 'test_*.py' -v
+      - run: node --test spatial/operator-005/orders.test.mjs
+      - run: python3 -m pip install beautifulsoup4==4.13.4 playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium
+      - run: |
+          python3 unity/templates/browser-test.py
+          python3 spatial/studio-005/browser-test.py
+          python3 spatial/client-004/browser-test.py
+          python3 spatial/operator-005/build.py /tmp/u5.html
+          cmp spatial/operator-005/editor.html /tmp/u5.html
+          python3 spatial/operator-005/browser-test.py
