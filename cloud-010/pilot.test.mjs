@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+import {pool,migrate} from '../cloud-006/db.mjs';
+import {migratePublication} from '../cloud-007/publication.mjs';
+import {migrateDirector} from '../cloud-008/director.mjs';
+import {directorApp} from '../cloud-008/server.mjs';
+import {createUser} from '../cloud-006/auth.mjs';
+import {config,assertDedicated,provision} from './bootstrap.mjs';
+test('pilot isolation, idempotent demo provisioning, authentication and route permissions',async()=>{const db=pool(),origin='http://127.0.0.1:8780',passwords=Array.from({length:3},()=>randomBytes(24).toString('hex'));const env={DATABASE_URL:process.env.DATABASE_URL,MODENNA_PILOT:'1',PUBLIC_ORIGIN:origin,LOCAL_INSECURE:'1',PILOT_CLIENT_PASSWORD:passwords[0],PILOT_OPERATOR_PASSWORD:passwords[1],PILOT_DIRECTOR_PASSWORD:passwords[2]};assert.throws(()=>config({...env,MODENNA_PILOT:'0'}));assert.throws(()=>config({...env,PILOT_CLIENT_PASSWORD:passwords[1]}));const opts=config(env);let server;try{await assertDedicated(db);await migrate(db);await migratePublication(db);await migrateDirector(db);await provision(db,opts.passwords);await provision(db,opts.passwords);assert.equal((await db.query('SELECT count(*)::int AS n FROM cloud_users')).rows[0].n,3);await assert.rejects(provision(db,[randomBytes(24).toString('hex'),...passwords.slice(1)]),/credentials changed/);
+server=await directorApp(db,opts);await new Promise(r=>server.listen(8780,'127.0.0.1',r));const day=new Date().toISOString().slice(0,10);for(const [i,role] of ['client','operator','director'].entries()){const res=await fetch(origin+'/api/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({login:'demo-'+role,password:passwords[i]})});assert.equal(res.status,200);assert.equal((await res.json()).role,role==='director'?'owner':role);const Cookie=res.headers.get('set-cookie').split(';')[0];assert.equal((await fetch(origin+'/desk',{headers:{Cookie}})).status,200);assert.equal((await fetch(origin+'/api/director/dashboard?from='+day+'&to='+day,{headers:{Cookie}})).status,role==='director'?200:403)}
+assert.equal((await fetch(origin+'/client')).status,200);await createUser(db,'non-pilot','ci-only-non-pilot-password','client');await assert.rejects(assertDedicated(db),/non-pilot/);console.log('PASS isolated demo accounts and role routes')}finally{if(server)await new Promise(r=>server.close(r));await db.end()}});

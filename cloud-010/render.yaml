@@ -1,0 +1,33 @@
+# Apply only to a new isolated test database. Do not attach production data.
+services:
+  - type: web
+    name: modenna-unity-010-pilot
+    runtime: node
+    branch: modenna-unity-010
+    plan: free
+    region: frankfurt
+    buildCommand: npm --prefix cloud-006 install --omit=dev && npm --prefix cloud-007 install --omit=dev
+    startCommand: node cloud-010/start.mjs
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: MODENNA_PILOT
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: modenna-unity-010-pilot-db
+          property: connectionString
+      - key: PILOT_CLIENT_PASSWORD
+        generateValue: true
+      - key: PILOT_OPERATOR_PASSWORD
+        generateValue: true
+      - key: PILOT_DIRECTOR_PASSWORD
+        generateValue: true
+databases:
+  - name: modenna-unity-010-pilot-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
+    ipAllowList: []
