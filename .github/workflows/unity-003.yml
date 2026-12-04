@@ -1,0 +1,32 @@
+name: Unity 003 Studio acceptance
+on:
+  push:
+    branches: ['modenna-unity-003']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 unity/check_baseline.py
+      - name: Verify all Unity 002 files unchanged
+        run: |
+          git diff --exit-code ddeed82405fce8c3ac6db010965c537145f3ea9e HEAD -- . ':!spatial/studio-005' ':!.github/workflows/unity-003.yml' ':!docs/unity-003-studio.md'
+      - run: python3 -m unittest discover -s pilot -p 'test_*.py' -v
+      - run: python3 -m pip install beautifulsoup4==4.13.4 playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium
+      - name: Rebuild and test existing template engine
+        run: |
+          python3 unity/templates/build.py /tmp/unity-002-rebuilt.html
+          cmp unity/templates/index.html /tmp/unity-002-rebuilt.html
+          python3 unity/templates/browser-test.py
+      - name: Rebuild and test Studio 005
+        run: |
+          python3 spatial/studio-005/build.py /tmp/unity-003-rebuilt.html
+          cmp spatial/studio-005/editor.html /tmp/unity-003-rebuilt.html
+          python3 spatial/studio-005/browser-test.py
