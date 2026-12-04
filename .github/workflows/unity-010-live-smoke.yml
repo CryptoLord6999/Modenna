@@ -1,0 +1,31 @@
+name: Unity 010 public smoke
+on:
+  push:
+    branches: ['audit/unity-010-live']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify live public routes and authorization boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin=https://modenna-unity-010-pilot-l9py.onrender.com
+          check() {
+            local path="$1" expected="$2" pattern="$3" actual
+            actual=$(curl -sS --retry 2 --retry-delay 2 --max-time 35 -o /tmp/modenna-response -w '%{http_code}' "$origin$path")
+            printf '%s -> HTTP %s\n' "$path" "$actual"
+            test "$actual" = "$expected"
+            if [ -n "$pattern" ]; then grep -Eiq "$pattern" /tmp/modenna-response; fi
+          }
+          check /health 200 '"ok"[[:space:]]*:[[:space:]]*true'
+          check / 200 'modenna'
+          check /desk 200 'login-name'
+          check /client 200 'fitting'
+          check /api/me 401 ''
+          check /api/orders 401 ''
+          check /director 401 ''
+          check '/api/director/dashboard?from=2026-12-01&to=2026-12-05' 401 ''
