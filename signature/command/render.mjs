@@ -1,4 +1,5 @@
 import {readFile} from 'node:fs/promises';
+import {applyLive,liveAssets} from '../live/render.mjs';
 const read=p=>readFile(new URL(p,import.meta.url),'utf8');
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 function once(s,a,b){
@@ -14,8 +15,11 @@ export function applyCommand(html){
 }
 export async function commandRoutes(){
  const [html,tokens,css,js]=await Promise.all([read('../../cloud-008/desk.html'),read('../design/tokens.css'),read('./command.css'),read('./command.js')]);
+ const live=await liveAssets();
  const routes=new Map([
-  ['/desk',[applyCommand(html),'text/html; charset=utf-8']],
+  ['/desk',[applyLive(applyCommand(html)),'text/html; charset=utf-8']],
+  ['/signature-live.css',[live.css,'text/css; charset=utf-8']],
+  ['/signature-live.js',[live.js,'text/javascript; charset=utf-8']],
   ['/signature-command.css',[tokens+'\n'+css,'text/css; charset=utf-8']],
   ['/signature-command.js',[js,'text/javascript; charset=utf-8']]
  ]);
