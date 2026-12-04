@@ -1,0 +1,56 @@
+name: Unity 006 Cloud acceptance
+on:
+  push:
+    branches: ['modenna-unity-006']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: modenna
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: modenna
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U modenna"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://modenna:local_ci_only@localhost:5432/modenna
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 unity/check_baseline.py
+      - run: git diff --exit-code 6820d91cd0159bc9c35ffa2ad136149592f1293c HEAD -- . ':!cloud-006' ':!.github/workflows/unity-006.yml' ':!docs/unity-006-cloud.md'
+      - run: python3 -m unittest discover -s pilot -p 'test_*.py' -v
+      - run: node --test spatial/operator-005/orders.test.mjs
+      - run: npm --prefix cloud-006 install
+      - run: npm --prefix cloud-006 test
+      - name: Restore database backup into separate test database
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-16
+          file=$(bash cloud-006/backup.sh /tmp/modenna-backup)
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE modenna_restore'
+          pg_restore --exit-on-error --no-owner --no-acl --dbname=postgresql://modenna:local_ci_only@localhost:5432/modenna_restore "$file"
+          test "$(psql postgresql://modenna:local_ci_only@localhost:5432/modenna_restore -Atc "SELECT count(*) FROM cloud_orders WHERE state->>'status'='approved'")" = 1
+          test "$(psql postgresql://modenna:local_ci_only@localhost:5432/modenna_restore -Atc 'SELECT count(*) FROM cloud_revisions')" = 1
+          rm -rf /tmp/modenna-backup
+      - run: python3 -m pip install beautifulsoup4==4.13.4 playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium
+      - run: |
+          python3 unity/templates/browser-test.py
+          python3 spatial/studio-005/browser-test.py
+          python3 spatial/client-004/browser-test.py
+          python3 spatial/operator-005/browser-test.py

@@ -1,0 +1,24 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {pool,migrate} from './db.mjs';
+import {createUser} from './auth.mjs';
+import {app} from './server.mjs';
+const db=pool();
+test('Postgres HTTP: scoped roles, concurrency, immutable approval, session and persistence',async()=>{await migrate(db);const pw='local-test-password-2026',suffix=Date.now();for(const [name,role] of [['c1','client'],['c2','client'],['o1','operator'],['o2','operator'],['owner','owner']])await createUser(db,name+suffix,pw,role);
+const origin='http://127.0.0.1:8766';let server=app(db,{origin,secure:false});await new Promise(r=>server.listen(8766,'127.0.0.1',r));const request=async(path,{method='GET',data,cookie,originOverride=origin}={})=>{const r=await fetch(origin+path,{method,headers:{...(cookie?{Cookie:cookie}:{}),...(method==='POST'?{Origin:originOverride,'Content-Type':'application/json'}:{})},...(data===undefined?{}:{body:JSON.stringify(data)})});return {status:r.status,body:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]}};
+const post=(path,data,cookie)=>request(path,{method:'POST',data,cookie});const login=async name=>{const r=await post('/api/login',{login:name+suffix,password:pw});assert.equal(r.status,200);assert.ok(r.cookie);return r.cookie};
+try{assert.equal((await request('/api/orders')).status,401);assert.equal((await request('/api/login',{method:'POST',data:{login:'c1'+suffix,password:pw},originOverride:'https://evil.example'})).status,403);
+const [c1,c2,o1,o2,owner]=await Promise.all(['c1','c2','o1','o2','owner'].map(login));const brief={template:'one',name:'Анна',role:'Дизайнер',photo:'data:image/png;base64,iVBORw0KGgo=',contacts:{phone:'+79991234567',telegram:'example',instagram:''},about:'test'};
+const created=await post('/api/orders',{brief,requestKey:'request-01'},c1);assert.equal(created.status,201);const id=created.body.id,path='/api/orders/'+id;assert.equal((await post('/api/orders',{brief,requestKey:'request-01'},c1)).body.id,id);assert.equal((await post('/api/orders',{brief:{...brief,name:'Other'},requestKey:'request-01'},c1)).status,409);assert.equal((await request(path,{cookie:c2})).status,404);assert.equal((await request(path,{cookie:o1})).body.incoming,undefined);
+const act=(cookie,action,expectedVersion,payload={})=>post(path+'/actions',{action,expectedVersion,payload},cookie);
+const claims=await Promise.all([act(o1,'claim',0),act(o2,'claim',0)]);assert.equal(claims.filter(x=>x.status===200).length,1);const worker=claims[0].status===200?o1:o2,other=worker===o1?o2:o1;
+assert.equal((await request(path,{cookie:other})).status,404);assert.equal((await act(c1,'save',1,{})).status,403);
+const design={selected:'one',portrait:brief.photo,fields:{name:brief.name,role:brief.role,...brief.contacts},objects:{}};let s=await act(worker,'save',1,{design});assert.equal(s.status,200);assert.equal(s.body.revision,1);assert.equal((await request(path+'/revisions/1',{cookie:c1})).status,404);assert.equal((await act(worker,'save',1,{design})).status,409);
+s=await act(worker,'review',s.body.version);assert.equal(s.status,200);assert.equal((await act(worker,'submit',s.body.version)).status,409);
+for(const key of ['profile','contacts','media','mobile']){s=await act(worker,'check',s.body.version,{key,value:true});assert.equal(s.status,200)}
+s=await act(worker,'submit',s.body.version);assert.equal(s.status,200);assert.equal((await act(worker,'approve',s.body.version,{revision:1})).status,403);assert.equal((await act(c1,'approve',s.body.version,{revision:2})).status,409);
+s=await act(c1,'approve',s.body.version,{revision:1});assert.equal(s.status,200);assert.equal(s.body.status,'approved');assert.equal(s.body.approved.design.portrait,brief.photo);assert.equal((await act(worker,'save',s.body.version,{design})).status,409);
+assert.equal((await request(path+'/revisions/1',{cookie:c1})).body.design.fields.name,'Анна');assert.equal((await request('/api/orders',{cookie:owner})).body.some(x=>x.id===id),true);assert.equal((await request('/api/orders',{cookie:c2})).body.length,0);
+await assert.rejects(db.query('UPDATE cloud_revisions SET design=$1 WHERE order_id=$2',[{},id]),/Immutable/);await assert.rejects(db.query('DELETE FROM cloud_audit WHERE order_id=$1',[id]),/Immutable/);
+await new Promise(r=>server.close(r));server=app(db,{origin,secure:false});await new Promise(r=>server.listen(8766,'127.0.0.1',r));assert.equal((await request(path,{cookie:c1})).body.status,'approved');assert.equal((await post('/api/logout',{},c1)).status,200);assert.equal((await request(path,{cookie:c1})).status,401);console.log('Cloud integration approved order',id);
+}finally{await new Promise(r=>server.close(r));await db.end()}});

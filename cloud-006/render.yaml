@@ -1,0 +1,22 @@
+# Test-only blueprint. No resources created until manually applied.
+services:
+  - type: web
+    name: modenna-cloud-006-test
+    runtime: node
+    branch: modenna-unity-006
+    plan: free
+    buildCommand: npm --prefix cloud-006 install --omit=dev
+    startCommand: node cloud-006/server.mjs
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: modenna-cloud-006-test-db
+          property: connectionString
+databases:
+  - name: modenna-cloud-006-test-db
+    plan: free
+    ipAllowList: []

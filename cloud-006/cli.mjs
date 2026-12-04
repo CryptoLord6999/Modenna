@@ -1,0 +1,3 @@
+import {pool,migrate} from './db.mjs';
+import {createUser} from './auth.mjs';
+const db=pool();try{await migrate(db);if(process.argv[2]==='create-user'){const [login,role]=process.argv.slice(3);let password='';for await(const c of process.stdin){password+=c;if(password.length>512)throw Error('Password too long')}console.log(await createUser(db,login,password.replace(/\r?\n$/,''),role))}else if(process.argv[2]==='disable-user'){const login=process.argv[3];await db.query('UPDATE cloud_users SET active=false WHERE login=$1',[login.toLowerCase()]);console.log('Account disabled')}else if(process.argv[2]!=='migrate')throw Error('Use migrate, create-user LOGIN ROLE (password via stdin), disable-user LOGIN')}finally{await db.end()}
