@@ -1,0 +1,1 @@
+export function applyAccess(html){const a='<footer>';if(html.includes('href="/access"')||html.split(a).length!==2)throw Error('Access anchor mismatch');return html.replace(a,'<footer><a href="/access">Восстановление доступа</a> · ')}
