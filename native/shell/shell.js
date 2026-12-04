@@ -79,3 +79,9 @@ const experience=installExperience({active,current:()=>current,focusField:k=>nav
 const beforeExperience=render;
 render=function(options){beforeExperience(options);experience.refresh()};
 experience.refresh();
+
+// Native 004: derive executive and client views from the existing draft state.
+import {installIntelligence} from './intelligence.js';
+const intelligence=installIntelligence({orders,active,changed,formats,navigate,openStudio});
+const beforeIntelligence=render;
+render=function(options){beforeIntelligence(options);intelligence.refresh()};
