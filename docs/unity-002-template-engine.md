@@ -1,0 +1,6 @@
+# Unity 002 — Template Engine
+Isolated module, no modification of existing production or operator files. Five authentic anonymized source-kit layouts (Contact Sheet, Original, Poster, Winter Light, Light Line) plus a new one-page variant using the original cover. Local preview and standalone HTML export share one profile and catalog. Three contact fields are validated; preview remains inert. Export includes actual contact URLs only when explicitly supplied. Demo media is fictional and must be replaced before client publication. The module is not yet linked to the shared order database or existing operator Studio. No server deployment or actual iPhone validation has been performed.
+
+Original archive Git blob: 08005c1ed34f558e0dc6432bdd10b3bb382702e2. Compiled artifact Git blob: 44c68ed53c271ad3193745148fd6f863d81f88cf. 41 original files unchanged, local Chromium 156 assertions at three viewport widths and six standalone-export smoke scenarios passed. Physical device and Safari acceptance remain open.
+
+Build: pip install beautifulsoup4==4.13.4; python3 unity/templates/build.py. Open unity/templates/index.html in a browser. CI verifies Unity 001 preservation, pilot tests, deterministic build, Chromium browser tests.

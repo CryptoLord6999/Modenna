@@ -1,0 +1,22 @@
+name: Unity 002 template acceptance
+on:
+  push:
+    branches: ['modenna-unity-002']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 unity/check_baseline.py
+      - run: python3 -m unittest discover -s pilot -p 'test_*.py' -v
+      - run: python3 -m pip install beautifulsoup4==4.13.4 playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium
+      - run: |
+          cd unity/templates
+          python3 build.py /tmp/unity-002-rebuilt.html
+          cmp index.html /tmp/unity-002-rebuilt.html
+          python3 browser-test.py
