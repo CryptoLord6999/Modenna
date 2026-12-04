@@ -23,6 +23,7 @@ jobs:
           python3 unity/templates/browser-test.py
           python3 spatial/studio-005/browser-test.py
           python3 spatial/client-004/browser-test.py
-          python3 spatial/operator-005/build.py /tmp/u5.html
+          python3 spatial/operator-005/build.py /tmp/u5.html /tmp/u5-review.html
           cmp spatial/operator-005/editor.html /tmp/u5.html
+          cmp spatial/operator-005/review.html /tmp/u5-review.html
           python3 spatial/operator-005/browser-test.py

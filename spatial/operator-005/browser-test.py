@@ -19,6 +19,7 @@ try:
    page.goto(url+'operator-005/');page.locator(f'[data-id="{rid}"]').click();expect(page.locator('#name')).to_have_text('Анна');page.get_by_role('button',name='Взять в работу').click()
    f=page.frame_locator('#editor');expect(f.locator('#name')).to_have_value('Анна');expect(f.locator('#phone')).to_have_value('+79991234567');expect(f.locator('[data-id=one]')).to_have_attribute('aria-pressed','true');expect(f.locator('#u-save')).to_have_text('Сохранено локально')
    f.locator('#name').fill('Анна Студия');page.get_by_role('button',name='На контроль качества').click();expect(page.locator('#state')).to_have_text('Контроль качества');expect(page.get_by_role('button',name='На согласование')).to_be_disabled()
+   rev=page.frame_locator('#review-frame');expect(rev.frame_locator('#preview').locator('#name')).to_have_text('Анна Студия');expect(rev.locator('#name')).not_to_be_visible()
    for k in ['profile','contacts','media','mobile']:page.locator(f'[data-check={k}]').check()
    page.get_by_role('button',name='На согласование').click();expect(page.locator('#state')).to_have_text('На согласовании');page.once('dialog',lambda d:d.accept());page.get_by_role('button',name='Демо: согласовать').click();expect(page.locator('#state')).to_have_text('Согласована')
    with page.expect_download() as di:page.get_by_role('button',name='Скачать снимок версии').click()
