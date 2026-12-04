@@ -1,0 +1,17 @@
+{
+  "name": "modenna-publication-engine",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node publication-server.mjs",
+    "test": "node --test publication.test.mjs"
+  },
+  "dependencies": {
+    "linkedom": "0.18.12",
+    "qrcode": "1.5.4"
+  }
+}

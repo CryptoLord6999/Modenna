@@ -1,4 +1,4 @@
-name: Unity 007 Cloud bridge acceptance
+name: Unity 007 Publication acceptance
 on:
   push:
     branches: ['modenna-unity-007']
@@ -38,3 +38,5 @@ jobs:
       - run: python3 -m pip install playwright==1.51.0
       - run: python3 -m playwright install --with-deps chromium
       - run: python3 cloud-007/browser-test.py
+      - run: npm --prefix cloud-007 install
+      - run: npm --prefix cloud-007 test

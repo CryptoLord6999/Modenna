@@ -1,0 +1,23 @@
+# Test only. Apply manually, no paid resources created.
+services:
+  - type: web
+    name: modenna-unity-007-test
+    runtime: node
+    branch: modenna-unity-007
+    plan: free
+    buildCommand: npm --prefix cloud-006 install --omit=dev && npm --prefix cloud-007 install --omit=dev
+    startCommand: node cloud-007/publication-server.mjs
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: modenna-unity-007-test-db
+          property: connectionString
+databases:
+  - name: modenna-unity-007-test-db
+    plan: free
+    postgresMajorVersion: '16'
+    ipAllowList: []
