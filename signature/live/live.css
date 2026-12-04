@@ -10,3 +10,14 @@
 #live-panel select{min-height:44px;width:100%;margin:8px 0;padding:8px;border:1px solid var(--line,#cdd3d0);border-radius:6px;color:inherit;background:var(--mdn-panel,#fff)}
 #live-panel button{max-width:100%;white-space:normal}
 #live-panel #live-message{min-height:18px}
+
+/* Perfection 004: group distribution separately from lifecycle actions. */
+#actions .perfection-distribution {flex:1 1 100%;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:1px solid var(--line,#cdd3d0);border-radius:8px;padding:12px}
+#actions .perfection-distribution h3 {grid-column:1/-1;font-size:14px;letter-spacing:0;margin:0 0 2px}
+#actions .perfection-distribution a {display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px 6px;border:1px solid var(--line,#cdd3d0);border-radius:6px;font-size:13px;overflow-wrap:anywhere}
+#actions .perfection-distribution a.perfection-public-open {grid-column:1/-1}
+#actions .perfection-distribution a:not(.perfection-public-open) {background:transparent!important;color:var(--ink,#202a2d)!important}
+#actions .perfection-distribution .perfection-published-version {grid-column:1/-1;font-size:12px;overflow-wrap:anywhere}
+#actions button.perfection-pause {background:transparent;color:var(--mdn-danger,#9a3030);border-color:currentColor;font-size:13px}
+#live-panel h3{letter-spacing:-.02em}
+#live-panel dl{line-height:1.45}
