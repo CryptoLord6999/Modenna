@@ -59,3 +59,25 @@ body[data-mdn-surface="gallery"] :is(button,a,input,textarea,select,summary):foc
 @media(prefers-reduced-motion:reduce) {
   body[data-mdn-surface="gallery"] .cta {transition:none}
 }
+
+/* Perfection 002 — product first; preserve preview documents and all controls. */
+body[data-mdn-surface="gallery"] .stage-foot {flex-wrap:wrap;line-height:1.45}
+body[data-mdn-surface="gallery"] .template small {font-size:12px;line-height:1.4}
+body[data-mdn-surface="gallery"] .selection {gap:12px;align-items:baseline;flex-wrap:wrap}
+body[data-mdn-surface="gallery"] .selection strong {min-width:0}
+body[data-mdn-surface="gallery"] #fitting,body[data-mdn-surface="gallery"] #order,body[data-mdn-surface="gallery"] #collection {scroll-margin-top:16px}
+@media(max-width:760px){
+ body[data-mdn-surface="gallery"] .hero {gap:14px;padding-top:16px;padding-bottom:24px}
+ body[data-mdn-surface="gallery"] h1 {font-size:clamp(35px,8.9vw,54px);line-height:1.02;letter-spacing:-.045em}
+ body[data-mdn-surface="gallery"] .lead {font-size:14px;line-height:1.45}
+ body[data-mdn-surface="gallery"] .product-type {font-size:10px}
+ body[data-mdn-surface="gallery"] .stage {order:2}
+ body[data-mdn-surface="gallery"] .stage-head {margin-bottom:6px;flex-wrap:wrap}
+ body[data-mdn-surface="gallery"] .mobile-picker {margin-bottom:8px;align-items:end}
+ body[data-mdn-surface="gallery"] .phone {padding:5px;border-radius:22px;box-shadow:none}
+ body[data-mdn-surface="gallery"] .phone iframe {border-radius:16px}
+ body[data-mdn-surface="gallery"] .mobile-cta {position:static;padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+ body[data-mdn-surface="gallery"] .order {gap:12px;padding:24px 0 32px}
+ body[data-mdn-surface="gallery"] .order h2 {font-size:34px;margin:0 0 8px}
+ body[data-mdn-surface="gallery"] .order .lead {margin:0}
+}
