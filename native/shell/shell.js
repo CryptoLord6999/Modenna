@@ -55,3 +55,19 @@ function route({initial=false}={}){
  render();if(!initial){window.scrollTo(0,0);panel.querySelector('h1').focus({preventScroll:true});motion.enter(panel);}
 }
 window.addEventListener('hashchange',()=>route());route({initial:true});
+
+
+// Native 002: component layer delegates to the original workspace state.
+import {installComponents} from './components.js';
+function navigate(key,focusId){
+ const focus=()=>{if(current!==key)return;const target=focusId?$(focusId):document.querySelector('[data-workspace="'+key+'"] h1');target?.focus({preventScroll:!focusId});};
+ if(current===key){focus();return;}
+ window.addEventListener('hashchange',focus,{once:true});location.hash=key;
+}
+const components=installComponents({orders,active,changed,navigate,openStudio});
+const beforeComponents=render;
+render=function(options){beforeComponents(options);components.refresh()};
+const beforeComponentLists=renderLists;
+renderLists=function(){beforeComponentLists();for(const e of document.querySelectorAll('.order'))e.classList.add('mdn-card')};
+$('search').addEventListener('input',()=>{for(const e of document.querySelectorAll('.order'))e.classList.add('mdn-card')});
+components.refresh();
