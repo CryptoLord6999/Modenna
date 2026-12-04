@@ -1,0 +1,20 @@
+[data-mdn-surface="executive"]{--bg:var(--mdn-bg);--ink:var(--mdn-ink);--muted:var(--mdn-muted);--line:var(--mdn-line);--accent:var(--mdn-accent)}
+[data-mdn-surface="executive"] header{position:relative;background:var(--mdn-panel)}
+[data-mdn-surface="executive"] .top{padding:24px 0 8px}
+[data-mdn-surface="executive"] .eyebrow{letter-spacing:.1em;text-transform:uppercase}
+[data-mdn-surface="executive"] .summary{background:var(--mdn-panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+[data-mdn-surface="executive"] .summary div{padding:clamp(12px,2vw,24px)}
+[data-mdn-surface="executive"] .summary strong{font-size:clamp(22px,3vw,42px)}
+[data-mdn-surface="executive"] .summary div:nth-child(3){background:#e2ebe2}
+[data-mdn-surface="executive"] .summary div:nth-child(4){background:#eef1e8}
+[data-mdn-surface="executive"] .columns{gap:16px}
+[data-mdn-surface="executive"] section:not(.summary){background:var(--mdn-panel);border:1px solid var(--line);border-radius:8px;padding:clamp(12px,2.4vw,28px);margin-bottom:16px}
+[data-mdn-surface="executive"] .barrow{grid-template-columns:minmax(76px,1fr) minmax(32px,1fr) minmax(64px,auto)}
+[data-mdn-surface="executive"] meter{width:100%;height:12px;accent-color:var(--accent);min-width:0}
+[data-mdn-surface="executive"] .barrow strong{overflow-wrap:anywhere}
+[data-mdn-surface="executive"] .executive-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+[data-mdn-surface="executive"] .executive-nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--mdn-panel)}
+[data-mdn-surface="executive"] .executive-note{font-size:13px;color:var(--muted)}
+[data-mdn-surface="executive"] table{font-variant-numeric:tabular-nums}
+[data-mdn-surface="executive"] .entry label{min-width:0}
+@media(max-width:720px){[data-mdn-surface="executive"] main{padding:14px}[data-mdn-surface="executive"] .top{padding-top:8px}[data-mdn-surface="executive"] .columns{gap:0}[data-mdn-surface="executive"] .summary strong{font-size:23px}[data-mdn-surface="executive"] .barrow{gap:5px}[data-mdn-surface="executive"] .top label{min-width:0}}
