@@ -40,3 +40,4 @@ jobs:
       - run: python3 cloud-007/browser-test.py
       - run: npm --prefix cloud-007 install
       - run: npm --prefix cloud-007 test
+      - run: python3 cloud-007/publication-browser-test.py
