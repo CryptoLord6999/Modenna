@@ -72,12 +72,55 @@ function openPicker(button){
    {transform:'translate('+dx+'px,'+dy+'px) scale(.54,.18)',opacity:.28},
    {transform:'none',opacity:1}
  ],{duration:285,easing:'cubic-bezier(.16,.76,.26,1)'});
- by('picker-close').focus({preventScroll:true});
+ picker.focus({preventScroll:true});
 }
 by('catalog-step').onclick=()=>openPicker(by('catalog-step'));
 by('object-picker').onclick=()=>openPicker(by('object-picker'));
-by('picker-close').onclick=()=>picker.close();
-picker.addEventListener('close',()=>{pickerButton?.focus({preventScroll:true});pickerButton=null;});
+const sheetHandle=by('picker-close');
+let sheetDrag=null, sheetMotion=null, sheetSuppressUntil=0;
+function resetSheet(){
+ if(sheetMotion){sheetMotion.cancel();sheetMotion=null;}
+ picker.style.transform='';
+}
+function finishSheet(dismiss=false){
+ const from=sheetDrag?.dy||0;
+ sheetDrag=null;
+ if(!dismiss&&!from){resetSheet();return;}
+ if(reduce.matches||!picker.animate){resetSheet();if(dismiss)picker.close();return;}
+ const end=dismiss?Math.max(picker.offsetHeight+36,from+30):0;
+ const moving=picker.animate([
+  {transform:'translate3d(0,'+from+'px,0)'},
+  {transform:'translate3d(0,'+end+'px,0)'}
+ ],{duration:dismiss?170:190,easing:'cubic-bezier(.16,.76,.26,1)',fill:'forwards'});
+ sheetMotion=moving;
+ moving.finished.then(()=>{if(sheetMotion===moving){if(dismiss)picker.close();else resetSheet();}},()=>{});
+}
+sheetHandle.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+ resetSheet();
+ sheetDrag={id:e.pointerId,y:e.clientY,lastY:e.clientY,lastTime:performance.now(),dy:0};
+ sheetHandle.setPointerCapture(e.pointerId);
+});
+sheetHandle.addEventListener('pointermove',e=>{
+ if(sheetDrag?.id!==e.pointerId)return;
+ sheetDrag.dy=Math.max(0,e.clientY-sheetDrag.y);
+ const now=performance.now();
+ if(now-sheetDrag.lastTime>=24){sheetDrag.lastY=e.clientY;sheetDrag.lastTime=now;}
+ if(!reduce.matches)picker.style.transform='translate3d(0,'+sheetDrag.dy+'px,0)';
+});
+sheetHandle.addEventListener('pointerup',e=>{
+ if(sheetDrag?.id!==e.pointerId)return;
+ const dy=Math.max(sheetDrag.dy,e.clientY-sheetDrag.y);
+ const speed=(e.clientY-sheetDrag.lastY)/Math.max(1,performance.now()-sheetDrag.lastTime);
+ if(dy>8)sheetSuppressUntil=performance.now()+360;
+ if(!dy){sheetDrag=null;return;}
+ sheetDrag.dy=dy;finishSheet(dy>=54||(dy>=23&&speed>=.42));
+});
+sheetHandle.addEventListener('pointercancel',()=>finishSheet());
+sheetHandle.addEventListener('lostpointercapture',()=>{if(sheetDrag)finishSheet();});
+sheetHandle.onclick=e=>{if(e.detail!==0&&performance.now()<sheetSuppressUntil)return;finishSheet(true);};
+
+picker.addEventListener('close',()=>{sheetDrag=null;resetSheet();pickerButton?.focus({preventScroll:true});pickerButton=null;});
 picker.addEventListener('click',e=>{
  if(e.target!==picker)return;
  const r=picker.getBoundingClientRect();
