@@ -1,0 +1,32 @@
+name: Unity 004 Client acceptance
+on:
+  push:
+    branches: ['modenna-unity-004']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 unity/check_baseline.py
+      - name: Verify all Unity 003 files unchanged
+        run: git diff --exit-code 929dd63b4e0d8a4cc327b9b4d573b7d14a331342 HEAD -- . ':!spatial/client-004' ':!.github/workflows/unity-004.yml' ':!docs/unity-004-client.md'
+      - run: python3 -m unittest discover -s pilot -p 'test_*.py' -v
+      - run: python3 -m pip install beautifulsoup4==4.13.4 playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium
+      - run: |
+          python3 unity/templates/build.py /tmp/u2.html
+          cmp unity/templates/index.html /tmp/u2.html
+          python3 unity/templates/browser-test.py
+          python3 spatial/studio-005/build.py /tmp/u3.html
+          cmp spatial/studio-005/editor.html /tmp/u3.html
+          python3 spatial/studio-005/browser-test.py
+      - run: |
+          python3 spatial/client-004/build.py /tmp/u4.html
+          cmp spatial/client-004/index.html /tmp/u4.html
+          python3 spatial/client-004/browser-test.py
