@@ -1,0 +1,26 @@
+import {readFile} from 'node:fs/promises';
+const read=p=>readFile(new URL(p,import.meta.url),'utf8');
+const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
+function once(s,a,b){
+ if(s.indexOf(a)<0||s.indexOf(a)!==s.lastIndexOf(a))throw Error('Command anchor mismatch: '+a);
+ return s.replace(a,()=>b);
+}
+export function applyCommand(html){
+ if(html.includes('signature-command.js'))throw Error('Command already applied');
+ html=once(html,'</head>','<link rel="stylesheet" href="/signature-command.css"><script defer src="/signature-command.js"></script></head>');
+ html=once(html,'<div id="queue"></div>','<nav id="command-filter" aria-label="Этапы производства" hidden></nav><p id="command-summary" role="status" hidden></p><div id="queue"></div><p id="command-empty" hidden>Нет заказов по выбранному фильтру.</p>');
+ html=once(html,'<article><h2','<article><p id="command-context" hidden></p><h2');
+ return once(html,'<ol id="history">','<h3 id="command-history-label" hidden>История заказа</h3><ol id="history">');
+}
+export async function commandRoutes(){
+ const [html,tokens,css,js]=await Promise.all([read('../../cloud-008/desk.html'),read('../design/tokens.css'),read('./command.css'),read('./command.js')]);
+ const routes=new Map([
+  ['/desk',[applyCommand(html),'text/html; charset=utf-8']],
+  ['/signature-command.css',[tokens+'\n'+css,'text/css; charset=utf-8']],
+  ['/signature-command.js',[js,'text/javascript; charset=utf-8']]
+ ]);
+ return (req,res,path)=>{
+  if(req.method!=='GET'||!routes.has(path))return false;
+  const [body,type]=routes.get(path);res.writeHead(200,{...headers,'Content-Type':type});res.end(body);return true;
+ };
+}
