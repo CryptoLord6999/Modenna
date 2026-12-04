@@ -27,3 +27,7 @@
  // Initial load began before this deferred script; request a fresh guarded load.
  clear();load();
 })();
+
+
+// Human-readable shell label; version stays available in the original footer.
+document.querySelector('body[data-mdn-surface="executive"] header span').textContent='Управление';
