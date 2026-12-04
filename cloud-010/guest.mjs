@@ -6,6 +6,7 @@ import {HttpError} from '../cloud-006/service.mjs';
 import {directorApp} from '../cloud-008/server.mjs';
 import {renderGallery} from '../signature/gallery/render.mjs';
 import {renderSmart} from '../signature/smart/render.mjs';
+import {commandRoutes} from '../signature/command/render.mjs';
 const read=p=>readFile(new URL(p,import.meta.url),'utf8');
 const age=604800,cap=100;
 export async function migrateGuests(db){await tx(db,async c=>{await c.query('SELECT pg_advisory_xact_lock(10102027)');await c.query('CREATE TABLE IF NOT EXISTS pilot_guests (user_id uuid PRIMARY KEY REFERENCES cloud_users(id), created_at timestamptz NOT NULL DEFAULT now())')})}
@@ -21,10 +22,12 @@ page=page.slice(0,a)+(await read('./guest-client.js'))+'\n'+page.slice(b);
 const restore=page.indexOf('try{const id=sessionStorage.getItem(receiptKey)');if(restore<0)throw Error('Guest restore adapter mismatch');page=page.slice(0,restore)+'render();\n</script></body></html>';
 page=await renderGallery(page);
 page=await renderSmart(page);
+const command=await commandRoutes();
 const csp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'";
 let concurrent=0;
 server.removeAllListeners('request');server.on('request',async(req,res)=>{try{
 const path=new URL(req.url,'http://local').pathname;
+if(command(req,res,path))return;
 if(req.method==='GET'&&(path==='/'||path==='/client')){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':csp,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});return res.end(page)}
 if(req.method==='POST'&&path==='/api/guest-session'){
 if(req.headers.origin!==opts.origin)throw new HttpError(403,'Origin rejected');await emptyBody(req);
