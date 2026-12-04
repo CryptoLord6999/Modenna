@@ -19,11 +19,14 @@ export function installExperience({active,current,focusField}){
  const host=make('div','native-preview-host');host.id='native-preview-host';host.hidden=true;sample.after(host);
  let enabled=false,frame=null,key=null,ready=false,seq=0,timer=0,lastSent='';
  function cancel(){clearTimeout(timer);timer=0;}
- function fallback(message){cancel();frame?.remove();frame=null;key=null;ready=false;lastSent='';host.hidden=true;sample.hidden=false;caption.hidden=false;notice.textContent=message;}
+ function fallback(message){document.body.classList.remove('native-preview-active');cancel();frame?.remove();frame=null;key=null;ready=false;lastSent='';host.hidden=true;sample.hidden=false;caption.hidden=false;notice.textContent=message;}
  function post(){if(!ready||!frame||current()!=='studio')return;const o=active(),fingerprint=JSON.stringify([o.id,o.name,o.role,o.format]);if(lastSent===fingerprint)return;lastSent=fingerprint;
   frame.contentWindow.postMessage({kind:'mdn-native-fields',key,seq:++seq,name:o.name,role:o.role},'*');
  }
- function refresh(){if(!enabled||current()!=='studio')return;
+ function refresh(){
+  const viewing=enabled&&current()==='studio';
+  document.body.classList.toggle('native-preview-active',viewing);
+  if(!viewing)return;
   const o=active();if(!keys.includes(o.format))return;
   if(frame&&key===o.format){post();return}
   cancel();frame?.remove();key=o.format;ready=false;lastSent='';sample.hidden=false;caption.hidden=false;host.hidden=true;
