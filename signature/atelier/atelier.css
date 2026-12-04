@@ -29,3 +29,22 @@ body[data-mdn-surface="atelier"] .photo{grid-template-columns:64px minmax(0,1fr)
 body[data-mdn-surface="atelier"] .photo>div{min-width:0}
 body[data-mdn-surface="atelier"] #atelier-feedback{color:var(--mdn-warning);font-size:12px;min-height:18px;margin:0}
 @media(max-width:750px){body[data-mdn-surface="atelier"] main{display:flex;flex-direction:column;gap:18px;padding:12px}body[data-mdn-surface="atelier"] .preview{position:static}body[data-mdn-surface="atelier"] .unity-tools{position:sticky;top:0;background:var(--mdn-bg)}body[data-mdn-surface="atelier"] .atelier-nav button{flex:1 1 40%}}
+
+/* Perfection 003 — keep the living canvas and its original tools together. */
+body[data-mdn-surface="atelier"] header{padding:10px clamp(12px,2vw,24px)}
+body[data-mdn-surface="atelier"] main{gap:clamp(18px,3vw,40px);padding:16px clamp(12px,2vw,28px)}
+body[data-mdn-surface="atelier"] h1{font-size:clamp(24px,3vw,36px);margin:6px 0 10px}
+body[data-mdn-surface="atelier"] .previewhead{gap:8px;flex-wrap:wrap;margin-bottom:6px}
+body[data-mdn-surface="atelier"] .unity-tools{gap:4px;padding:4px 0;margin-bottom:4px}
+body[data-mdn-surface="atelier"] .unity-tools button{padding:6px 9px}
+body[data-mdn-surface="atelier"] .u-help{margin:0 0 6px;line-height:1.4}
+body[data-mdn-surface="atelier"] #atelier-summary{margin:4px 0 8px}
+body[data-mdn-surface="atelier"] .atelier-nav{margin-bottom:10px}
+body[data-mdn-surface="atelier"] fieldset{margin:14px 0}
+@media(max-width:750px){
+ body[data-mdn-surface="atelier"] main{padding:10px;gap:14px}
+ body[data-mdn-surface="atelier"] .preview{order:-1}
+ body[data-mdn-surface="atelier"] .preview iframe{height:clamp(460px,68dvh,720px);min-height:460px}
+ body[data-mdn-surface="atelier"] .unity-tools button{font-size:12px}
+ body[data-mdn-surface="atelier"] .templates button{min-height:52px;padding:8px}
+}
