@@ -1,0 +1,31 @@
+/* Atelier Obsidian — outer Studio only, never the card iframe. */
+body[data-mdn-surface="atelier"] header{padding:18px clamp(14px,3vw,40px);gap:12px;border-color:var(--mdn-line);flex-wrap:wrap}
+body[data-mdn-surface="atelier"] header strong{font:500 30px/.95 var(--mdn-serif);letter-spacing:-.06em;text-transform:lowercase}
+body[data-mdn-surface="atelier"] header span,body[data-mdn-surface="atelier"] .tag,body[data-mdn-surface="atelier"] p,body[data-mdn-surface="atelier"] label,body[data-mdn-surface="atelier"] .previewhead span{color:var(--mdn-muted)}
+body[data-mdn-surface="atelier"] main{max-width:1380px;grid-template-columns:minmax(0,1fr) minmax(320px,470px);gap:clamp(24px,4vw,56px);padding:24px clamp(14px,3vw,40px)}
+body[data-mdn-surface="atelier"] main>section{min-width:0}
+body[data-mdn-surface="atelier"] h1{font:500 clamp(30px,4vw,46px)/1.07 var(--mdn-sans);letter-spacing:-.045em}
+body[data-mdn-surface="atelier"] fieldset{min-width:0}
+body[data-mdn-surface="atelier"] :is(button,input,select,textarea){background:var(--mdn-panel);color:var(--mdn-ink);border-color:var(--mdn-line);min-height:44px;max-width:100%;border-radius:var(--mdn-radius)}
+body[data-mdn-surface="atelier"] input::placeholder{color:var(--mdn-muted)}
+body[data-mdn-surface="atelier"] .templates button{min-height:64px;overflow-wrap:anywhere;line-height:1.3}
+body[data-mdn-surface="atelier"] .templates button[aria-pressed=true],body[data-mdn-surface="atelier"] .unity-tools button[aria-pressed=true],body[data-mdn-surface="atelier"] button.primary{background:var(--mdn-accent);color:var(--mdn-on-accent);border-color:var(--mdn-accent);font-weight:600}
+body[data-mdn-surface="atelier"] .atelier-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+body[data-mdn-surface="atelier"] .atelier-nav button{flex:1 1 auto;padding:7px 10px;font-size:12px}
+body[data-mdn-surface="atelier"] .atelier-meta{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;margin:10px 0}
+body[data-mdn-surface="atelier"] #atelier-portrait{width:64px;height:80px;object-fit:cover;border-radius:4px;background:var(--mdn-panel)}
+body[data-mdn-surface="atelier"] .atelier-meta p{font-size:12px;margin:0;overflow-wrap:anywhere}
+body[data-mdn-surface="atelier"] #atelier-photo-detail{color:var(--mdn-accent)}
+body[data-mdn-surface="atelier"] #atelier-crop{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+body[data-mdn-surface="atelier"] #atelier-crop button{font-size:12px;padding:8px 10px}
+body[data-mdn-surface="atelier"] #atelier-summary{color:var(--mdn-muted);font-size:12px;overflow-wrap:anywhere;margin:8px 0}
+body[data-mdn-surface="atelier"] .preview{top:12px}
+body[data-mdn-surface="atelier"] .preview iframe{border-color:var(--mdn-line);border-radius:16px;background:#111416}
+body[data-mdn-surface="atelier"] .unity-tools #u-save,body[data-mdn-surface="atelier"] .status{color:var(--mdn-accent)}
+body[data-mdn-surface="atelier"] .unity-tools{background:var(--mdn-bg)}
+body[data-mdn-surface="atelier"] #u-panel{background:var(--mdn-panel);border-color:var(--mdn-line)}
+body[data-mdn-surface="atelier"] .objects,body[data-mdn-surface="atelier"] .object{border-color:var(--mdn-line)}
+body[data-mdn-surface="atelier"] .photo{grid-template-columns:64px minmax(0,1fr)}
+body[data-mdn-surface="atelier"] .photo>div{min-width:0}
+body[data-mdn-surface="atelier"] #atelier-feedback{color:var(--mdn-warning);font-size:12px;min-height:18px;margin:0}
+@media(max-width:750px){body[data-mdn-surface="atelier"] main{display:flex;flex-direction:column;gap:18px;padding:12px}body[data-mdn-surface="atelier"] .preview{position:static}body[data-mdn-surface="atelier"] .unity-tools{position:sticky;top:0;background:var(--mdn-bg)}body[data-mdn-surface="atelier"] .atelier-nav button{flex:1 1 40%}}
