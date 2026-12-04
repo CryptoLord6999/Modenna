@@ -81,3 +81,19 @@
   };
   sync();
 })();
+
+// Perfection 002: editorial descriptions only; original format names, keys and renderer stay intact.
+(()=>{
+ const descriptions={
+  contact:'Контакты на первом плане · деловая подача',
+  original:'Личная история · портрет и проекты',
+  poster:'Афишная типографика · выразительный акцент',
+  winter:'Светлая графика · спокойная подача',
+  light:'Кинематографичная композиция · свет и тень',
+  one:'Один экран · звонок, Telegram и Instagram'
+ };
+ for(const button of document.querySelectorAll('#templates button[data-id]')){
+   const detail=button.querySelector('small');
+   if(detail&&Object.hasOwn(descriptions,button.dataset.id))detail.textContent=descriptions[button.dataset.id];
+ }
+})();
