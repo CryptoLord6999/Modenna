@@ -20,6 +20,9 @@ for(const arr of Object.values(objects))for(const o of arr){o.title='Учебн�
 const out=new URL('../shell/previews/',import.meta.url);await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 for(const key of keys){
  let html=renderCard({selected:key,portrait:artwork(0,true),fields:{name:'Анна Орлова',role:'Архитектор',phone:'',telegram:'modenna_demo',instagram:''},objects:key==='one'?{}:objects});
+ // Replace any remaining source-kit image URLs, including decorative thumbnails.
+ html=html.replace(/data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+/g,m=>m.startsWith('data:image/png;')?m:artwork(2));
+ for(const a of [pack.portrait,...Object.values(pack.objects).flatMap(arr=>arr.flatMap(o=>o.photos.map(p=>p[0])))])assert.ok(!html.includes(a),'Original source image leaked');
  // Restrict network and navigation, isolate scripts; no public publication.
  const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">';
  const bridge='<script>'+String.raw`(()=>{
