@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{const el=document.getElementById('director-link');if(!el)return;const observer=new MutationObserver(()=>{el.hidden=user?.role!=='owner'});observer.observe(document.getElementById('identity'),{childList:true,subtree:true,characterData:true});el.hidden=user?.role!=='owner'});
