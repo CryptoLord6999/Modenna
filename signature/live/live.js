@@ -51,3 +51,26 @@
  render=function(){priorRender();refreshLive()};
  clear();
 })();
+
+
+// Reorganize only the existing authorized publication controls; never create URLs or actions.
+(()=>{
+ const root=$('actions');
+ function group(){
+  const children=[...root.children];
+  const links=children.filter(e=>e.tagName==='A'&&['Открыть визитку','QR','vCard','NFC'].includes(e.textContent));
+  const open=links.find(e=>e.textContent==='Открыть визитку');
+  if(open&&links.length===4){
+   const section=document.createElement('section'),heading=document.createElement('h3');
+   section.className='perfection-distribution';section.setAttribute('aria-label','Поделиться визиткой');
+   heading.textContent='Поделиться визиткой';section.append(heading);
+   open.before(section);open.classList.add('perfection-public-open');
+   for(const link of links)section.append(link);
+   const version=children.find(e=>e.tagName==='SPAN'&&e.textContent.startsWith('Опубликована версия '));
+   if(version){version.classList.add('perfection-published-version');section.append(version)}
+  }
+  for(const b of root.querySelectorAll('button'))if(b.textContent==='Снять с публикации')b.classList.add('perfection-pause');
+ }
+ new MutationObserver(group).observe(root,{childList:true});
+ group();
+})();
