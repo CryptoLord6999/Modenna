@@ -1,0 +1,8 @@
+# Signature 004 — Smart Experience
+Base: 612acac7d98ea4cfb57e4cac3dade381d4fb21d9, Signature 003 CI 47419008568 passed. Checkpoint checkpoint/signature-003. Development branch modenna-signature-004. No live deployment, production database or previous branch changes.
+
+## Experience
+Progressive enhancement on real Gallery routes only. Three linked steps, optional photo guidance, live review of composition/profile/photo/contact count, field-local accessible validation, focus on first invalid field, pending state, temporary control lock, confirmation and direct account link. Original six templates, original renderer, receipt export, guest identity, request body, server validation and CSP remain intact. No personal data added to browser persistent storage. Only the original guest submit handler sends requests. In-memory confirmation blocks repeated submission of the same accepted brief; the inherited request key handles retries of the same brief in the current page. No guarantee across reloads or devices. No real data or payments in pilot.
+
+## Regression
+Exact scope gate permits only two new integration lines in cloud-010/guest.mjs and seven named additions. Run all inherited regression suites including Gallery six-format browser, original guest API/browser, design lab and recovery. Smart browser covers 320/390/768/1440, Chromium and WebKit, invalid form without guest creation, live review, lost response after server commit, retry with same key, repeated click without new request, persisted single order, optional photo and client cabinet. Synthetic data only. Retain screenshots. Separate human visual acceptance and physical iPhone/NFC validation still required. No claim of measured two-minute completion until real usability testing.
