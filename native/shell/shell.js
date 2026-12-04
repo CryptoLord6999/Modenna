@@ -71,3 +71,11 @@ const beforeComponentLists=renderLists;
 renderLists=function(){beforeComponentLists();for(const e of document.querySelectorAll('.order'))e.classList.add('mdn-card')};
 $('search').addEventListener('input',()=>{for(const e of document.querySelectorAll('.order'))e.classList.add('mdn-card')});
 components.refresh();
+
+
+// Native 003: real renderer preview delegates to the existing draft and navigation.
+import {installExperience} from './experience.js';
+const experience=installExperience({active,current:()=>current,focusField:k=>navigate('studio',k)});
+const beforeExperience=render;
+render=function(options){beforeExperience(options);experience.refresh()};
+experience.refresh();
