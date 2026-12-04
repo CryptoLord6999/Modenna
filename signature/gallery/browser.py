@@ -72,7 +72,14 @@ try:
                 expect(page.locator("#workspace")).to_be_visible()
                 orders = page.request.get(ORIGIN + "/api/orders")
                 assert orders.ok, orders.status
-                assert selected in orders.text(), (selected,orders.text()[:300])
+                rows = orders.json()
+                assert len(rows)==1 and rows[0]["name"]=="Тест "+engine+" "+str(width), rows
+                response=page.request.get(ORIGIN+"/api/orders/"+rows[0]["id"])
+                assert response.ok, response.status
+                saved=response.json()["incoming"]["brief"]
+                assert saved["template"]==selected, (selected,saved["template"])
+                assert saved["contacts"]=={"phone":"+79991234567","telegram":"example_user","instagram":"example.user"},saved["contacts"]
+                assert saved["photo"].startswith("data:image/jpeg;base64,")
                 assert not errors, (engine, width, errors)
                 page.screenshot(path=str(SCREENS / f"{engine}-{width}-desk.png"), full_page=True)
                 print(f"PASS gallery browser {engine} {width}", flush=True)
