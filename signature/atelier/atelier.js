@@ -29,11 +29,11 @@
  // Original history is retained; no new persisted schema or publication mutation.
  async function crop(ratio){
    if(busy||cropping)return;
-   cropping=true;sync();feedback.textContent='';
+   cropping=true;busy++;sync();feedback.textContent='';
    const source=portrait;
    try{
      const img=new Image();img.src=source;await img.decode();
-     if(portrait!==source||busy)return;
+     if(portrait!==source||busy!==1)return;
      const w=img.naturalWidth,h=img.naturalHeight;
      const cw=Math.min(w,h*ratio),ch=cw/ratio;
      const scale=Math.min(1,1200/Math.max(cw,ch)),canvas=document.createElement('canvas');
@@ -42,9 +42,9 @@
      ctx.drawImage(img,(w-cw)/2,(h-ch)/2,cw,ch,0,0,canvas.width,canvas.height);
      const next=canvas.toDataURL('image/jpeg',.88);
      if(!next.startsWith('data:image/jpeg;base64,')||next.length>3500000)throw Error('Фото слишком большое');
-     portrait=next;refresh();feedback.textContent='Кадр изменён. Отменить можно через историю.';
+     portrait=next;feedback.textContent='Кадр изменён. Отменить можно через историю.';
    }catch(e){feedback.textContent='Не удалось кадрировать фото.'}
-   finally{cropping=false;sync()}
+   finally{busy--;cropping=false;if(portrait!==source)refresh();sync()}
  }
  $('atelier-crop').addEventListener('click',e=>{const b=e.target.closest('button[data-crop]');if(b)crop(Number(b.dataset.crop))});
  $('atelier-restore-photo').onclick=()=>{if(busy||cropping)return;portrait=initialPhoto;$('portrait').value='';refresh();sync();feedback.textContent='Восстановлен портрет на момент открытия заказа.'};
