@@ -1,0 +1,273 @@
+name: Perfection 003 Atelier & Command
+on:
+  push:
+    branches: ['modenna-perfection-003']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inherited-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: modenna
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: modenna
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U modenna"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://modenna:local_ci_only@localhost:5432/modenna
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 unity/check_baseline.py
+      - run: python3 perfection/atelier/check.py
+      - run: python3 -m unittest discover -s pilot -p 'test_*.py' -v
+      - run: node --test spatial/operator-005/orders.test.mjs
+      - run: npm --prefix cloud-006 install
+      - run: npm --prefix cloud-007 install
+      - run: npm --prefix cloud-006 test
+      - run: npm --prefix cloud-007 test
+      - run: node --test cloud-008/integration.test.mjs
+      - run: node cloud-009/performance.mjs
+      - name: Dependency audit (high and critical)
+        run: |
+          npm --prefix cloud-006 audit --omit=dev --audit-level=high
+          npm --prefix cloud-007 audit --omit=dev --audit-level=high
+      - run: python3 -m pip install beautifulsoup4==4.13.4 playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium webkit
+      - run: python3 cloud-007/browser-test.py
+      - run: python3 cloud-008/browser-test.py
+      - run: |
+          python3 unity/templates/build.py /tmp/u2.html
+          cmp unity/templates/index.html /tmp/u2.html
+          python3 unity/templates/browser-test.py
+          python3 spatial/studio-005/browser-test.py
+          python3 spatial/client-004/browser-test.py
+          python3 spatial/operator-005/browser-test.py
+      - run: python3 cloud-009/browser-test.py
+      - run: AUDIT_BROWSER=webkit python3 cloud-009/browser-test.py
+      - name: Restore complete test database
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-16
+          bash cloud-009/restore-test.sh
+      - name: Visual evidence (synthetic CI data only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perfection-003-inherited-evidence
+          path: |
+            audit-screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
+  passwordless-api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: modenna
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: modenna
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U modenna"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://modenna:local_ci_only@localhost:5432/modenna
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 unity/check_baseline.py
+      - run: python3 perfection/atelier/check.py
+      - run: npm --prefix cloud-006 install
+      - run: npm --prefix cloud-007 install
+      - run: node --test cloud-010/pilot.test.mjs
+      - run: npm --prefix cloud-006 audit --omit=dev --audit-level=high
+      - run: npm --prefix cloud-007 audit --omit=dev --audit-level=high
+  passwordless-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: modenna
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: modenna
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U modenna"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://modenna:local_ci_only@localhost:5432/modenna
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 perfection/atelier/check.py
+      - run: npm --prefix cloud-006 install
+      - run: npm --prefix cloud-007 install
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium webkit
+      - run: python3 signature/browser_baseline.py
+      - run: python3 signature/gallery/browser.py
+      - run: python3 signature/smart/browser.py
+      - run: python3 signature/command/browser.py
+      - run: python3 signature/atelier/browser.py
+      - run: python3 signature/live/browser.py
+      - run: python3 signature/executive/browser.py
+      - run: python3 signature/commercial/browser.py
+      - run: node --test signature/commercial/recovery.test.mjs
+      - name: Encrypted full database restore drill
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-16 gnupg
+          bash signature/commercial/restore-test.sh
+      - name: Final persisted-state integrity audit
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f signature/final/integrity.sql
+      - name: Verify complete browser evidence matrix
+        run: python3 signature/final/evidence.py
+      - name: Perfection client presentation checks
+        run: python3 perfection/gallery/browser.py
+      - name: Perfection operator layout checks
+        run: python3 perfection/atelier/browser.py
+      - name: Guest browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perfection-003-passwordless-evidence
+          path: |
+            signature-evidence/
+            signature-gallery-evidence/
+            signature-smart-evidence/
+            signature-command-evidence/
+            signature-atelier-evidence/
+            signature-live-evidence/
+            signature-executive-evidence/
+            signature-commercial-evidence/
+            signature-final-evidence/
+            perfection-002-evidence/
+            perfection-003-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+  design-foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium webkit
+      - run: python3 perfection/atelier/check.py
+      - run: python3 -c "import runpy; runpy.run_path('signature/design/check.py')['browser_checks']()"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify outer-document-only adapter
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {renderGallery} from './signature/gallery/render.mjs';
+          const input=await readFile('./spatial/client-004/index.html','utf8');
+          const output=await renderGallery(input);
+          assert.equal(output.slice(output.indexOf('<script')),input.slice(input.indexOf('<script')));
+          assert.match(output,/data-mdn-surface="gallery"/);
+          await assert.rejects(renderGallery(input.replace('</head>','')));
+          const {renderSmart}=await import('./signature/smart/render.mjs');
+          const smart=await renderSmart(output.replace(/\s+$/,''));
+          const originalScript=output.slice(output.indexOf('<script'),output.lastIndexOf('</script></body></html>')+9);
+          assert.equal(smart.slice(smart.indexOf('<script'),smart.indexOf('<script id="signature-smart-script">')),originalScript);
+          assert.match(smart,/id="smart-review-format"/);
+          await assert.rejects(renderSmart(output.replace('id="collection"','id="missing"')));
+          const {applyCommand}=await import('./signature/command/render.mjs');
+          const desk=await readFile('./cloud-008/desk.html','utf8');
+          const command=applyCommand(desk);
+          assert.match(command,/src="\/desk.js"/);
+          assert.match(command,/src="\/signature-command.js"/);
+          assert.match(command,/id="command-filter"/);
+          assert.throws(()=>applyCommand(command));
+          assert.throws(()=>applyCommand(desk.replace('id="queue"','id="missing"')));
+          const {atelierAssets}=await import('./signature/atelier/render.mjs');
+          const source=(await readFile('./unity/templates/index.html','utf8')).trimEnd();
+          const decorate=await atelierAssets();
+          const atelier=decorate(source);
+          assert.equal(atelier.slice(atelier.indexOf('<script'),atelier.indexOf('<script id="signature-atelier-script">')),source.slice(source.indexOf('<script'),source.lastIndexOf('</body></html>')));
+          assert.match(atelier,/data-mdn-surface="atelier"/);
+          assert.throws(()=>decorate(atelier));
+          assert.throws(()=>decorate(source.replace('id="preview"','id="missing"').replace('<iframe title="Предпросмотр визитки"','<iframe title="missing"')));
+          const {applyLive}=await import('./signature/live/render.mjs');
+          const live=applyLive(command);
+          assert.match(live,/id="live-panel"/);
+          assert.match(live,/src="\/signature-live.js"/);
+          assert.throws(()=>applyLive(live));
+          assert.throws(()=>applyLive(command.replace('id="qc"','id="missing"')));
+          const {applyExecutive,applyClient}=await import('./signature/executive/render.mjs');
+          const director=await readFile('./cloud-008/index.html','utf8');
+          const executive=applyExecutive(director),client=applyClient(live);
+          assert.match(executive,/data-mdn-surface="executive"/);
+          assert.match(executive,/id="executive-daily"/);
+          assert.match(client,/id="client-service"/);
+          assert.match(client,/src="\/signature-client.js"/);
+          assert.throws(()=>applyExecutive(executive));
+          assert.throws(()=>applyClient(client));
+          assert.throws(()=>applyClient(live.replace('id="qc"','id="missing"')));
+          assert.throws(()=>applyExecutive(director.replace('id="flow"','id="missing"')));
+          const {applyAccess}=await import('./signature/commercial/render.mjs');
+          const access=applyAccess(client);
+          assert.match(access,/href="\/access"/);
+          assert.throws(()=>applyAccess(access));
+          assert.throws(()=>applyAccess(client.replace('<footer>','<div>')));
+          console.log('PASS unchanged renderers and fail-closed adapters');
+          JS
+      - name: Design lab screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perfection-003-design-evidence
+          path: signature-design-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+  final-gate:
+    runs-on: ubuntu-24.04
+    if: always()
+    needs: [inherited-regression, passwordless-api, passwordless-browser, design-foundation]
+    steps:
+      - name: Require all automated acceptance contours
+        env:
+          REGRESSION: ${{ needs.inherited-regression.result }}
+          API: ${{ needs.passwordless-api.result }}
+          BROWSER: ${{ needs.passwordless-browser.result }}
+          DESIGN: ${{ needs.design-foundation.result }}
+        run: |
+          test "$REGRESSION" = success
+          test "$API" = success
+          test "$BROWSER" = success
+          test "$DESIGN" = success
+          echo "Automated acceptance passed; manual and commercial release gates remain open."
