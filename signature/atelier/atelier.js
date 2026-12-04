@@ -54,3 +54,8 @@
  $('portrait').addEventListener('change',()=>queueMicrotask(sync));
  sync();
 })();
+
+
+// Align studio identity with the outer factory; no card content mutation.
+document.querySelector('body[data-mdn-surface="atelier"] header strong').textContent='modenna.';
+document.querySelector('body[data-mdn-surface="atelier"] header span').textContent='Студия';
