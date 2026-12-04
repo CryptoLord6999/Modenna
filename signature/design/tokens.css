@@ -1,0 +1,54 @@
+/* Signature 002 / Dinar — isolated primitives, no production imports. */
+[data-mdn-surface] {
+  --mdn-sans: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mdn-serif: Georgia,"Times New Roman",serif;
+  --mdn-space-1: 4px; --mdn-space-2: 8px; --mdn-space-3: 12px;
+  --mdn-space-4: 16px; --mdn-space-6: 24px; --mdn-space-8: 32px;
+  --mdn-space-12: 48px; --mdn-space-16: 64px;
+  --mdn-radius: 6px; --mdn-touch: 44px;
+  --mdn-fast: 140ms; --mdn-normal: 220ms; --mdn-ease: cubic-bezier(.2,.7,.2,1);
+  --mdn-bg: #f4f1ea; --mdn-panel: #fffdf8; --mdn-ink: #242825;
+  --mdn-muted: #555c57; --mdn-line: #bbbdb5; --mdn-accent: #36594b;
+  --mdn-on-accent: #ffffff; --mdn-focus: #36594b;
+  --mdn-success: #315b43; --mdn-warning: #85521b; --mdn-danger: #9a3030;
+  color-scheme: light; color: var(--mdn-ink); background: var(--mdn-bg);
+  font: 15px/1.5 var(--mdn-sans);
+}
+[data-mdn-surface="gallery"] { --mdn-display: var(--mdn-serif); --mdn-radius: 3px; --mdn-panel: #fffdf8; }
+[data-mdn-surface="atelier"] {
+  color-scheme: dark; --mdn-bg: #181a1d; --mdn-panel: #25282d; --mdn-ink: #f5f2ea;
+  --mdn-muted: #b6bec7; --mdn-line: #626b76; --mdn-accent: #e2cfa9;
+  --mdn-on-accent: #181a1d; --mdn-focus: #e2cfa9; --mdn-display: var(--mdn-sans);
+  --mdn-success: #b4d7b8; --mdn-warning: #edc38a; --mdn-danger: #f3a5a5;
+}
+[data-mdn-surface="command"] {
+  color-scheme: dark; --mdn-bg: #1c2329; --mdn-panel: #2a333c; --mdn-ink: #edf2f4;
+  --mdn-muted: #bdc8cf; --mdn-line: #697984; --mdn-accent: #bad6c7;
+  --mdn-on-accent: #17241e; --mdn-focus: #bad6c7; --mdn-display: var(--mdn-sans);
+  --mdn-success: #b4d7b8; --mdn-warning: #edc38a; --mdn-danger: #f3a5a5;
+}
+[data-mdn-surface="executive"] {
+  --mdn-bg: #f0f2ed; --mdn-panel: #ffffff; --mdn-ink: #24312a; --mdn-muted: #535f57;
+  --mdn-line: #b8c0b9; --mdn-accent: #315b43; --mdn-focus: #315b43; --mdn-display: var(--mdn-sans);
+}
+[data-mdn-surface] .mdn-display {font: 500 clamp(32px,5vw,64px)/1.02 var(--mdn-display,var(--mdn-sans));letter-spacing:-.045em;margin:0;}
+[data-mdn-surface] .mdn-muted {color:var(--mdn-muted);}
+[data-mdn-surface] .mdn-numeric {font-variant-numeric:tabular-nums;}
+[data-mdn-surface] .mdn-panel {background:var(--mdn-panel);border:1px solid var(--mdn-line);border-radius:var(--mdn-radius);padding:var(--mdn-space-4);min-width:0;}
+[data-mdn-surface] .mdn-action,[data-mdn-surface] .mdn-field {
+  box-sizing:border-box;min-height:var(--mdn-touch);max-width:100%;
+  border:1px solid var(--mdn-line);border-radius:var(--mdn-radius);font:inherit;
+  padding:10px 14px;color:var(--mdn-ink);background:var(--mdn-panel);
+}
+[data-mdn-surface] .mdn-action {display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:opacity var(--mdn-fast) var(--mdn-ease);}
+[data-mdn-surface] .mdn-action--primary {background:var(--mdn-accent);color:var(--mdn-on-accent);border-color:var(--mdn-accent);font-weight:600;}
+[data-mdn-surface] .mdn-action:disabled {opacity:.55;cursor:not-allowed;}
+[data-mdn-surface] .mdn-action:active:not(:disabled) {opacity:.78;}
+[data-mdn-surface] :is(a,button,input,select,textarea,summary):focus-visible {outline:2px solid var(--mdn-focus);outline-offset:3px;}
+[data-mdn-surface] .mdn-status {font-size:13px;font-weight:600;}
+[data-mdn-surface] .mdn-status[data-state="success"] {color:var(--mdn-success);}
+[data-mdn-surface] .mdn-status[data-state="warning"] {color:var(--mdn-warning);}
+[data-mdn-surface] .mdn-status[data-state="danger"] {color:var(--mdn-danger);}
+@media (prefers-reduced-motion: reduce) {
+  [data-mdn-surface] .mdn-action {transition:none;}
+}
