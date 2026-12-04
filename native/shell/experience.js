@@ -30,7 +30,7 @@ export function installExperience({active,current,focusField}){
   const next=make('iframe','native-preview-frame');next.id='native-preview-frame';next.title='Оригинальная композиция · '+o.format;next.setAttribute('sandbox','allow-scripts');next.referrerPolicy='no-referrer';
   frame=next;next.src='previews/'+key+'.html';host.replaceChildren(next);
   notice.textContent='Загрузка оригинальной композиции…';
-  timer=setTimeout(()=>{if(frame===next&&!ready){enabled=false;toggle.setAttribute('aria-pressed','false');toggle.textContent='Оригинальный макет';fallback('Оригинальный макет недоступен. Учебный холст сохранён.');}},6000);
+  timer=setTimeout(()=>{if(frame===next&&host.hidden){enabled=false;toggle.setAttribute('aria-pressed','false');toggle.textContent='Оригинальный макет';fallback('Оригинальный макет недоступен. Учебный холст сохранён.');}},6000);
  }
  toggle.onclick=()=>{enabled=!enabled;toggle.setAttribute('aria-pressed',String(enabled));toggle.textContent=enabled?'Учебный макет':'Оригинальный макет';
   if(enabled)refresh();else fallback('Откройте оригинальную композицию на учебных данных.');
@@ -38,7 +38,7 @@ export function installExperience({active,current,focusField}){
  window.addEventListener('message',e=>{
   const d=e.data;if(!frame||e.source!==frame.contentWindow||e.origin!=='null'||!d||d.kind!=='mdn-native-preview'||d.key!==key)return;
   if(d.type==='ready'){ready=true;post();}
-  if(d.type==='applied'&&d.seq===seq&&ready){cancel();host.hidden=false;sample.hidden=true;caption.hidden=true;notice.textContent='Оригинальная композиция · учебные данные. Нажмите имя или профессию для редактирования.';}
+  if(d.type==='applied'&&d.seq===seq&&ready&&current()==='studio'){cancel();host.hidden=false;sample.hidden=true;caption.hidden=true;notice.textContent='Оригинальная композиция · учебные данные. Нажмите имя или профессию для редактирования.';}
   if(d.type==='edit'&&ready&&!host.hidden&&current()==='studio'&&['name','role'].includes(d.field))focusField(d.field);
  });
  for(const b of $('formats').querySelectorAll('button[data-format]')){const d=make('small','native-format-description',descriptions[b.dataset.format]);b.append(d);}
