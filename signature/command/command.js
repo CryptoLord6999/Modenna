@@ -52,3 +52,30 @@
   $('search').oninput=queue;
   surface();queue();
 })();
+
+
+// Perfection 003: operator-only presentation. Preserve all original actions and handlers.
+(()=>{
+ const canvas=$('canvas'),panel=$('live-panel'),marker=document.createComment('Original release panel location');
+ panel.before(marker);
+ const jump=document.createElement('button'),back=document.createElement('button');
+ jump.id='perfection-canvas-jump';jump.type='button';jump.textContent='К рабочему холсту';jump.hidden=true;
+ back.id='perfection-queue-jump';back.type='button';back.textContent='К очереди заказов';back.hidden=true;
+ $('queue').after(jump);$('command-context').before(back);
+ jump.onclick=()=>{if(jump.hidden||canvas.hidden)return;canvas.scrollIntoView({block:'start'});canvas.focus({preventScroll:true})};
+ back.onclick=()=>{if(back.hidden)return;$('search').focus();$('search').scrollIntoView({block:'center'})};
+ const prevRender=render,prevQueue=queue,prevSignedIn=signedIn;
+ function sync(){
+  const operator=user?.role==='operator';
+  const active=operator&&order?.status==='in_work'&&order.operatorAssigned&&!canvas.hidden;
+  if(operator&&order&&!order.incoming)$('title').textContent='Заказ · '+order.id.slice(-8);
+  jump.hidden=!active;back.hidden=!active;
+  if(active){if(canvas.nextElementSibling!==panel)canvas.after(panel)}
+  else if(marker.nextSibling!==panel)marker.after(panel);
+ }
+ render=function(){prevRender();sync()};
+ queue=function(){prevQueue();sync()};
+ signedIn=function(u){prevSignedIn(u);sync()};
+ $('search').oninput=queue;
+ sync();
+})();
