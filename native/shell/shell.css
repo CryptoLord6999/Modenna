@@ -27,3 +27,12 @@
 .mdn-command-results{display:grid;gap:2px;max-height:40dvh;overflow:auto;overscroll-behavior:contain}
 .mdn-command-results button:focus-visible{outline-offset:-2px}
 @media(max-width:760px){.topbar .lab{flex:1;min-width:0}.topbar #native-command-open{margin-left:auto}.mdn-command-dialog{padding:14px;max-height:80dvh}.mdn-command-header h2{font-size:23px}.mdn-command-help{display:none}}
+
+
+/* Native 003: original composition viewer; unchanged inside the isolated frame. */
+.native-preview-toolbar{display:grid;gap:6px;justify-items:center;width:100%;text-align:center}
+.native-preview-note{font-size:12px;color:var(--muted);margin:0;max-width:38ch}
+.native-preview-host{width:min(100%,390px);min-width:0}
+.native-preview-frame{display:block;width:100%;height: min(660px,78dvh);min-height:460px;border:0;border-radius:12px;background:#202923}
+.native-format-description{color:var(--muted);font-size:12px;font-weight:400;line-height:1.45}
+@media(max-width:760px){.native-preview-frame{height: min(590px,76dvh);min-height:400px}.format{min-height:150px}.native-preview-toolbar button{width:100%}}
