@@ -3,7 +3,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread
 from playwright.sync_api import sync_playwright,expect
-import os,json
+import os,json,zipfile
 ROOT=Path(__file__).resolve().parents[2]
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
@@ -26,12 +26,20 @@ try:
     if k=='one':assert f.locator('#atlas').count()==0
     else:
      f.locator('#forward').evaluate('(e)=>e.click()');expect(f.locator('#atlas')).to_be_visible()
+   if width<=760:
+    page.locator('#mobile-format').select_option('original');expect(page.frame_locator('#preview').locator('#atlas')).to_have_count(1)
+    page.locator('#mobile-format').select_option('one');expect(page.frame_locator('#preview').locator('#atlas')).to_have_count(0)
+   with zipfile.ZipFile(ROOT/'unity/templates/source-kit.zip') as archive:
+    image=archive.read(next(n for n in archive.namelist() if n.endswith('demo-media/house.webp')))
+   page.locator('#portrait').set_input_files({'name':'test.webp','mimeType':'image/webp','buffer':image})
+   expect(page.locator('#fit-status')).to_have_text('Портрет обновлён')
+   assert page.frame_locator('#preview').locator('.portrait').get_attribute('src').startswith('data:image/jpeg;base64,')
    page.locator('#phone').fill('javascript:alert(1)');page.locator('#submit-order').click();expect(page.locator('#order-status')).to_have_text('Проверьте телефон')
    page.locator('#phone').fill('+79991234567');page.locator('#telegram').fill('@example_user');page.locator('#instagram').fill('@example.user');page.locator('#about').fill('Демо')
    page.locator('#submit-order').click();expect(page.locator('#receipt')).to_be_visible()
    rid=page.locator('#receipt-id').inner_text().split(' · ')[0]
    raw=page.evaluate("(id)=>JSON.parse(sessionStorage.getItem('modenna.unity004.brief:'+id))",rid)
-   assert raw['brief']['template']=='one' and raw['brief']['contacts']['telegram']=='example_user'
+   assert raw['brief']['template']=='one' and raw['brief']['contacts']['telegram']=='example_user' and raw['brief']['photo'].startswith('data:image/jpeg;base64,')
    old=page.evaluate("(id)=>JSON.parse(sessionStorage.getItem('modenna.night.order.v1:'+id))",rid)
    assert old['format']=='profile' and old['name']=='Анна <тест>'
    page.locator('#submit-order').click();expect(page.locator('#receipt-id')).to_have_text(rid+' · Три контакта')
@@ -40,6 +48,8 @@ try:
    page.reload();expect(page.locator('#receipt-id')).to_have_text(rid+' · Три контакта');expect(page.locator('#name')).to_have_value('Анна <тест>')
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
    assert not errors,errors
+   if os.environ.get('U4_SCREENSHOTS'):
+    out=Path(os.environ['U4_SCREENSHOTS']);out.mkdir(parents=True,exist_ok=True);page.goto(url);page.evaluate("sessionStorage.clear()");page.reload();page.frame_locator('#preview').locator('#name').wait_for();page.screenshot(path=str(out/f'client-{width}.png'),full_page=True,animations='disabled')
    print('PASS client experience',width,flush=True);c.close()
   b.close()
 finally:server.shutdown()

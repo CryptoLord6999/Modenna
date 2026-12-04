@@ -29,4 +29,8 @@ jobs:
       - run: |
           python3 spatial/client-004/build.py /tmp/u4.html
           cmp spatial/client-004/index.html /tmp/u4.html
-          python3 spatial/client-004/browser-test.py
+          U4_SCREENSHOTS=/tmp/unity004-preview python3 spatial/client-004/browser-test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unity004-browser-previews
+          path: /tmp/unity004-preview/*.png
