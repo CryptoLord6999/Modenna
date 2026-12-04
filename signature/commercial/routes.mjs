@@ -2,7 +2,6 @@ import {readFile} from 'node:fs/promises';
 import {issue,recover} from './recovery.mjs';
 import {HttpError} from '../../cloud-006/service.mjs';
 const read=p=>readFile(new URL(p,import.meta.url),'utf8');
-export function applyAccess(html){const a='<footer>';if(html.split(a).length!==2)throw Error('Access anchor mismatch');return html.replace(a,'<footer><a href="/access">Восстановление доступа</a> · ')}
 async function body(req){
  if(!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||''))throw new HttpError(415,'JSON required');
  let size=0,parts=[];for await(const chunk of req){size+=chunk.length;if(size>512)throw new HttpError(413,'Payload too large');parts.push(chunk)}
