@@ -33,6 +33,8 @@ export function commandDialog({commands,opener}){
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()}});
  dialog.addEventListener('keydown',e=>{
   if(e.isComposing)return;
+  // WebKit search inputs may consume the native dialog cancel gesture.
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();return;}
   const buttons=[...list.querySelectorAll('button')];if(!buttons.length)return;
   const i=buttons.indexOf(document.activeElement);
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
