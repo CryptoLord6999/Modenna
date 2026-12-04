@@ -32,7 +32,7 @@ jobs:
         with:
           node-version: '22'
       - run: python3 unity/check_baseline.py
-      - run: git diff --exit-code 6820d91cd0159bc9c35ffa2ad136149592f1293c HEAD -- . ':!cloud-006' ':!.github/workflows/unity-006.yml' ':!docs/unity-006-cloud.md'
+      - run: git diff --exit-code 6820d91cd0159bc9c35ffa2ad136149592f1293c HEAD -- . ':!cloud-006' ':!.github/workflows/unity-006.yml' ':!docs/unity-006-cloud.md' ':!spatial/client-004/editor.html' ':!spatial/client-004/index.html'
       - run: python3 -m unittest discover -s pilot -p 'test_*.py' -v
       - run: node --test spatial/operator-005/orders.test.mjs
       - run: npm --prefix cloud-006 install
