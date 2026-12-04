@@ -20,3 +20,7 @@ DROP TRIGGER IF EXISTS director_cash_immutable ON director_cash;
 CREATE TRIGGER director_cash_immutable BEFORE UPDATE OR DELETE ON director_cash FOR EACH ROW EXECUTE FUNCTION cloud_reject_mutation();
 DROP TRIGGER IF EXISTS director_subscription_immutable ON director_subscription_events;
 CREATE TRIGGER director_subscription_immutable BEFORE UPDATE OR DELETE ON director_subscription_events FOR EACH ROW EXECUTE FUNCTION cloud_reject_mutation();
+
+-- Support range filters used by Director OS.
+CREATE INDEX IF NOT EXISTS cloud_orders_created_at ON cloud_orders(created_at);
+CREATE INDEX IF NOT EXISTS cloud_audit_created_at ON cloud_audit(created_at);
