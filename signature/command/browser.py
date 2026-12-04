@@ -39,7 +39,9 @@ try:
                 g.locator("#smart-account").click()
                 expect(g.locator("#workspace")).to_be_visible()
                 expect(g.locator("#command-filter")).to_be_hidden()
-                assert g.locator("body").get_attribute("data-mdn-surface") is None
+                # Signature 008 has a separate client surface; Command remains operator-only.
+                expect(g.locator("body")).to_have_attribute("data-mdn-surface","client")
+                expect(g.locator("#command-summary")).to_be_hidden()
                 page.goto(ORIGIN+"/desk")
                 expect(page.locator("#login")).to_be_visible()
                 expect(page.locator("#command-filter")).to_be_hidden()
