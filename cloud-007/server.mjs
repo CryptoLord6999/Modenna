@@ -19,8 +19,8 @@ const start=enhancement.indexOf('main.inert=true;');if(start<0)throw Error('Stud
 studio=replaceOne(studio,"const storeKey='unity003-draft-v1', maxHistory=16;","const storeKey='cloud007-memory-only', maxHistory=16;");
 studio=replaceOne(studio,"$('u-save').textContent='Только в этой вкладке'","$('u-save').textContent='Черновик изменён · сохраните на сервер'");
 const editorBase=editor.replace('</head>','<style>'+css+'</style></head>');
-function studioPage(order){const b=order.incoming.brief;const s=order.design||{selected:b.template,portrait:b.photo||null,objects:null,fields:{name:b.name,role:b.role,...b.contacts}};return editorBase.replace('</script></body></html>','</script><script>const CLOUD_INITIAL='+safe({id:order.id,version:order.version,design:s})+';</script><script>'+studio+'</script></body></html>')}
-function reviewPage(s){return editorBase.replace('</script></body></html>','</script><script>const REVIEW_STATE='+safe(s)+';</script><script>'+reviewBridge+'</script></body></html>')}
+function studioPage(order){const b=order.incoming.brief;const s=order.design||{selected:b.template,portrait:b.photo||null,objects:null,fields:{name:b.name,role:b.role,...b.contacts}};return editorBase.replace('</script></body></html>',()=>'</script><script>const CLOUD_INITIAL='+safe({id:order.id,version:order.version,design:s})+';</script><script>'+studio+'</script></body></html>')}
+function reviewPage(s){return editorBase.replace('</script></body></html>',()=>'</script><script>const REVIEW_STATE='+safe(s)+';</script><script>'+reviewBridge+'</script></body></html>')}
 const server=baseApp(db,opts),original=server.listeners('request')[0];server.removeAllListeners('request');
 server.on('request',async(req,res)=>{try{const url=new URL(req.url,'http://local'),path=url.pathname;if(req.method!=='GET')return original(req,res);
 if(path==='/'||path==='/desk')return send(res,desk);
