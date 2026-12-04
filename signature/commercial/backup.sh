@@ -18,7 +18,7 @@ trap 'rm -f "$tmp"' EXIT
 pg_dump --dbname="$DATABASE_URL" --format=custom --no-owner --no-acl |
  gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-file "$key" --symmetric --cipher-algo AES256 --output "$tmp"
 # Decrypt and verify archive format before exposing completed encrypted file.
-gpg --batch --no-symkey-cache --pinentry-mode loopback --passphrase-file "$key" --decrypt "$tmp" | pg_restore --list >/dev/null
+gpg --batch --no-symkey-cache --pinentry-mode loopback --passphrase-file "$key" --decrypt "$tmp" | { pg_restore --list >/dev/null; cat >/dev/null; }
 final="$dest/modenna-$(date -u +%Y%m%dT%H%M%SZ)-${tmp##*-}.dump.gpg"
 mv -- "$tmp" "$final"; trap - EXIT
 printf '%s\n' "$final"
