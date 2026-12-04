@@ -16,8 +16,8 @@ try:
   for width in [390,1100]:
    c=b.new_context(viewport={'width':width,'height':844});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(origin+'/desk');page.locator('#login-name').fill('director-browser');page.locator('#password').fill('director-browser-ci-only');page.get_by_role('button',name='Войти').click();expect(page.locator('#workspace')).to_be_visible()
-   page.goto(origin+'/director');expect(page.locator('#status')).to_have_text('Данные актуальны');expect(page.locator('#total')).not_to_have_text('—')
-   page.get_by_text('Добавить операцию',exact=True).click();page.locator('#amount').fill('100,25');page.locator('#note').fill('Browser '+str(width));page.locator('#cash button').click();expect(page.locator('#status')).to_have_text('Запись сохранена');expect(page.locator('#ledger')).to_contain_text('Browser '+str(width))
+   page.get_by_role('link',name='Управление').click();expect(page.locator('#status')).to_have_text('Данные актуальны');expect(page.locator('#total')).not_to_have_text('—')
+   page.get_by_text('Добавить операцию',exact=True).click();page.locator('#amount').fill('100,25');page.locator('#note').fill('Browser '+str(width));page.locator('#cash button').click();expect(page.locator('#status')).to_have_text('Запись сохранена');expect(page.locator('#ledger')).to_contain_text('Browser '+str(width));expect(page.locator('#amount')).to_have_value('')
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1');assert not errors,errors;print('PASS Director UI',width,flush=True);c.close()
   b.close()
 finally:server.terminate();server.wait(timeout=10)

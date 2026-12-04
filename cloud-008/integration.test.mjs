@@ -18,6 +18,7 @@ async function login(n){const r=await req('/api/login',{login:n+suffix,password:
 try{const c=await login('c'),o=await login('o'),d=await login('d'),day=new Date().toISOString().slice(0,10),path='/api/director/dashboard?from='+day+'&to='+day;
 assert.equal((await req('/director')).status,401);assert.equal((await req('/director',undefined,o)).status,403);assert.equal((await req('/director',undefined,d)).status,200);
 await call(path,undefined,c,403);await call(path,undefined,o,403);await call('/api/director/dashboard?from=2026-02-30&to=2026-03-01',undefined,d,400);
+await call('/api/orders',{requestKey:'missing-brief'},c,400);
 const before=await call(path,undefined,d),brief={template:'one',name:'Test',role:'Architect',photo:'',contacts:{phone:'',telegram:'',instagram:''},about:''};
 const order=await call('/api/orders',{brief,requestKey:'director-'+suffix},c,201);
 await call('/api/orders/'+order.id+'/actions',{action:'claim',expectedVersion:0,payload:{}},o);
