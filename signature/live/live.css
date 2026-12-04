@@ -1,0 +1,12 @@
+/* Quality and publication workspace; existing role-specific surfaces remain intact. */
+#live-panel{margin:18px 0;padding:16px;border:1px solid var(--line,#cdd3d0);border-radius:8px;min-width:0}
+#live-panel[hidden],#live-panel [hidden]{display:none!important}
+#live-panel h3{margin:0 0 12px;font-size:19px;letter-spacing:-.03em}
+#live-panel dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0;font-size:13px}
+#live-panel dd{margin:0;overflow-wrap:anywhere}
+#live-panel dt,#live-panel p{font-size:13px;overflow-wrap:anywhere}
+#live-panel ol{padding-left:22px;font-size:13px}
+#live-panel #live-revisions{margin-top:12px;border-top:1px solid var(--line,#cdd3d0);padding-top:12px}
+#live-panel select{min-height:44px;width:100%;margin:8px 0;padding:8px;border:1px solid var(--line,#cdd3d0);border-radius:6px;color:inherit;background:var(--mdn-panel,#fff)}
+#live-panel button{max-width:100%;white-space:normal}
+#live-panel #live-message{min-height:18px}
