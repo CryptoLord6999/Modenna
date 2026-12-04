@@ -3,7 +3,7 @@ import subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 BASE="3393a8d09a84aadea975a309a9f2f53d8281f82e"
-ADDED={"docs/perfection-001-board-decision.md","docs/perfection-001-reality-audit.md","docs/perfection-001-test-environment.md","perfection/reality/check.py",".github/workflows/perfection-001.yml"}
+ADDED={"docs/perfection-001-board-decision.md","docs/perfection-001-reality-audit.md","docs/perfection-001-test-environment.md","perfection/reality/check.py",".github/workflows/perfection-reality-001.yml"}
 def git(*args):
     return subprocess.check_output(["git",*args],cwd=ROOT)
 def tree(ref):
