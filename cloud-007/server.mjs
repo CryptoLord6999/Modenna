@@ -4,12 +4,14 @@ import {app as baseApp} from '../cloud-006/server.mjs';
 import {pool,migrate} from '../cloud-006/db.mjs';
 import {sessionUser,cookieToken} from '../cloud-006/auth.mjs';
 import {getOrder,HttpError} from '../cloud-006/service.mjs';
+import {atelierAssets} from '../signature/atelier/render.mjs';
 const read=p=>readFile(new URL(p,import.meta.url),'utf8');
 const safe=v=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
 const csp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'";
 function send(res,body,type='text/html; charset=utf-8',status=200){res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','Content-Security-Policy':csp,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});res.end(body)}
 function replaceOne(s,a,b){if(!s.includes(a))throw Error('Source adapter mismatch: '+a.slice(0,100));return s.replace(a,b)}
 export async function makeApp(db,opts){
+const atelier=opts.signatureAtelier?await atelierAssets():null;
 const [client,editor,enhancement,css,desk,deskJS,deskCSS,clientBridge,studioBridge,reviewBridge]=await Promise.all(['../spatial/client-004/index.html','../unity/templates/index.html','../spatial/studio-005/enhancement.js','../spatial/studio-005/enhancement.css','./desk.html','./desk.js','./desk.css','./client-bridge.js','./studio-bridge.js','./review-bridge.js'].map(read));
 let clientPage=client.replaceAll('Демонстрационная версия оформления: заявка сохраняется только в этой вкладке. Оплата и отправка оператору не выполняются.','Заявка поступает в защищённую очередь производства. Оплата пока недоступна.').replaceAll('Сохранить тестовую заявку','Отправить заявку').replaceAll('Тестовая заявка сохранена','Заявка принята').replaceAll('Содержимое сохранено в текущей вкладке; оператор пока не уведомлён.','Заявка сохранена в серверной базе. Статус доступен в кабинете.').replaceAll('Данные примерки не отправляются на сервер.','Данные примерки передаются серверу только при оформлении заявки.').replaceAll('Заявка не отправлена на сервер','Заявка сохранена на сервере');
 clientPage=replaceOne(clientPage,'</header>','<a href="/desk">Кабинет</a></header>');
@@ -27,7 +29,7 @@ if(path==='/'||path==='/desk')return send(res,desk);
 if(path==='/desk.js')return send(res,deskJS,'text/javascript; charset=utf-8');
 if(path==='/desk.css')return send(res,deskCSS,'text/css; charset=utf-8');
 if(path==='/client')return send(res,clientPage);
-if(path==='/studio'||path==='/review'){const u=await sessionUser(db,cookieToken(req));if(!u)throw new HttpError(401,'Authentication required');const order=await getOrder(db,u,url.searchParams.get('order')||'');if(path==='/studio'){if(u.role!=='operator'||!order.operatorAssigned||order.status!=='in_work'||!order.incoming)throw new HttpError(403,'Assigned operator only');return send(res,studioPage(order))}
+if(path==='/studio'||path==='/review'){const u=await sessionUser(db,cookieToken(req));if(!u)throw new HttpError(401,'Authentication required');const order=await getOrder(db,u,url.searchParams.get('order')||'');if(path==='/studio'){if(u.role!=='operator'||!order.operatorAssigned||order.status!=='in_work'||!order.incoming)throw new HttpError(403,'Assigned operator only');const page=studioPage(order);return send(res,atelier?atelier(page):page)}
 const s=order.status==='approved'?order.approved?.design:order.status==='awaiting'?order.submitted?.design:order.status==='review'&&u.role!=='client'?order.design:null;if(!s)throw new HttpError(404,'Review unavailable');return send(res,reviewPage(s))}
 return original(req,res);
 }catch(e){if(!res.headersSent)send(res,JSON.stringify({error:e instanceof HttpError?e.message:'Internal error'}),'application/json; charset=utf-8',e instanceof HttpError?e.status:500);else res.end();if(!(e instanceof HttpError))console.error(e.name)}});return server}
