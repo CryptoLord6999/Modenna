@@ -14,9 +14,9 @@ export function applyAtelier(page,css,js){
  head=once(head,'<label for="phone">','<div class="atelier-meta"><img id="atelier-portrait" alt="Текущий портрет"><div><p>Портрет в макете</p><p id="atelier-photo-detail"></p></div></div><div id="atelier-crop" aria-label="Кадрирование портрета"><button type="button" data-crop="1">Квадрат 1:1</button><button type="button" data-crop="0.75">Портрет 3:4</button><button type="button" id="atelier-restore-photo">Вернуть исходное фото</button></div><p id="atelier-feedback" role="status"></p><label for="phone">');
  head=once(head,'<summary>03 · Объекты и фотографии','<summary id="atelier-catalog-summary">03 · Объекты и фотографии');
  head=once(head,'<iframe title="Предпросмотр визитки"','<p id="atelier-summary"></p><iframe title="Предпросмотр визитки"');
- const end='</body></html>',tail=page.slice(cut);
+ const end='</body></html>',raw=page.slice(cut),tail=raw.trimEnd(),trailing=raw.slice(tail.length);
  if(!tail.endsWith(end)||js.toLowerCase().includes('</script'))throw Error('Atelier boundary mismatch');
- return head+tail.slice(0,-end.length)+'<script id="signature-atelier-script">'+js+'</script>'+end;
+ return head+tail.slice(0,-end.length)+'<script id="signature-atelier-script">'+js+'</script>'+end+trailing;
 }
 export async function atelierAssets(){
  const [tokens,css,js]=await Promise.all([read('../design/tokens.css'),read('./atelier.css'),read('./atelier.js')]);
