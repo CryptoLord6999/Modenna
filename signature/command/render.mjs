@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {applyLive,liveAssets} from '../live/render.mjs';
 import {applyClient,executiveAssets} from '../executive/render.mjs';
-import {applyAccess} from '../commercial/routes.mjs';
+import {applyAccess} from '../commercial/render.mjs';
 const read=p=>readFile(new URL(p,import.meta.url),'utf8');
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 function once(s,a,b){
