@@ -8,6 +8,8 @@ import {renderGallery} from '../signature/gallery/render.mjs';
 import {renderSmart} from '../signature/smart/render.mjs';
 import {commandRoutes} from '../signature/command/render.mjs';
 import {clientService} from '../signature/executive/service.mjs';
+import {accessRoutes} from '../signature/commercial/routes.mjs';
+import {rate} from '../signature/commercial/recovery.mjs';
 const read=p=>readFile(new URL(p,import.meta.url),'utf8');
 const age=604800,cap=100;
 export async function migrateGuests(db){await tx(db,async c=>{await c.query('SELECT pg_advisory_xact_lock(10102027)');await c.query('CREATE TABLE IF NOT EXISTS pilot_guests (user_id uuid PRIMARY KEY REFERENCES cloud_users(id), created_at timestamptz NOT NULL DEFAULT now())')})}
@@ -23,11 +25,13 @@ page=page.slice(0,a)+(await read('./guest-client.js'))+'\n'+page.slice(b);
 const restore=page.indexOf('try{const id=sessionStorage.getItem(receiptKey)');if(restore<0)throw Error('Guest restore adapter mismatch');page=page.slice(0,restore)+'render();\n</script></body></html>';
 page=await renderGallery(page);
 page=await renderSmart(page);
-const command=await commandRoutes();
+const command=await commandRoutes({commercial:!!opts.signatureCommercial});
+const access=opts.signatureCommercial?await accessRoutes(db,opts):null;
 const csp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'";
 let concurrent=0;
 server.removeAllListeners('request');server.on('request',async(req,res)=>{try{
 const path=new URL(req.url,'http://local').pathname;
+if(access&&await access(req,res,path))return;
 if(command(req,res,path))return;
 if(req.method==='GET'&&path.startsWith('/api/client/service/'))return json(res,200,await clientService(db,await sessionUser(db,cookieToken(req)),path.slice('/api/client/service/'.length)));
 if(req.method==='GET'&&(path==='/'||path==='/client')){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':csp,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});return res.end(page)}
@@ -37,6 +41,7 @@ const token=cookieToken(req),u=await sessionUser(db,token);if(u){if(u.role!=='cl
 if(token)throw new HttpError(401,'Сессия истекла. Откройте кабинет и войдите или начните новую сессию в другом браузере');
 if(concurrent>=2)throw new HttpError(429,'Попробуйте чуть позже');concurrent++;
 try{
+if(opts.signatureCommercial)await rate(db,'guest-create',60,30);
 const secret=randomBytes(32).toString('hex'),id=randomUUID(),login='guest-'+randomBytes(16).toString('hex'),hash=await hashPassword(randomBytes(32).toString('hex'));
 await tx(db,async c=>{await c.query('SELECT pg_advisory_xact_lock(10102027)');const {rows:[r]}=await c.query('SELECT count(*)::int AS n FROM pilot_guests');if(r.n>=cap)throw new HttpError(429,'Лимит тестовых клиентов достигнут');await c.query("INSERT INTO cloud_users(id,login,password_hash,role) VALUES($1,$2,$3,'client')",[id,login,hash]);await c.query('INSERT INTO pilot_guests(user_id) VALUES($1)',[id]);await c.query("INSERT INTO cloud_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '7 days')",[digest(secret),id])});
 return json(res,201,{ok:true},{'Set-Cookie':'mdn_session='+secret+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age+(opts.secure?'; Secure':'')})
