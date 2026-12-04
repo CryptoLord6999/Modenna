@@ -26,8 +26,8 @@ export function commandDialog({commands,opener}){
   }));
   count.textContent=items.length?'Доступно действий: '+items.length:'Ничего не найдено';
  }
- function open(){if(dialog.open)return;origin=document.activeElement;input.value='';refresh();dialog.showModal();input.focus();}
- opener.addEventListener('click',open);
+ function open(from=document.activeElement){if(dialog.open)return;origin=from;input.value='';refresh();dialog.showModal();input.focus();}
+ opener.addEventListener('click',()=>open(opener));
  input.addEventListener('input',refresh);
  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()}});
