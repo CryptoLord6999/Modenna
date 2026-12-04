@@ -1,0 +1,14 @@
+name: Unity 001 preservation
+on:
+  push:
+    branches: ['modenna-unity-001']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preservation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 unity/check_baseline.py
+      - run: python3 -m unittest discover -s pilot -p 'test_*.py' -v
