@@ -1,0 +1,11 @@
+# Signature 003 — Modenna Gallery
+Parent 93a82a82a1d6b06d8a4aaa91bc109a305d18db08 (002 CI 47414089592 success). Checkpoint checkpoint/signature-002. Branch modenna-signature-003; no deployment or database changes. Physical device and human visual review remain open.
+
+## Integration
+Gallery applies Signature 002 Ivory/Sage tokens to the actual pilot root and /client only. Editorial serif, ordered collection, distinct selected state, quieter framing, adaptive layout, readable fields, native focus and reduced motion. The existing interactive card iframe is the visual centerpiece, not a mock replacement. The adapter runs after guest bridge and transforms only the outer document prefix before the first script. It fails on missing/duplicate expected anchors. All inline scripts and embedded assets, existing IDs, selectors, order payload, six formats (contact, original, poster, winter, light, one), account permissions, CSP, routes and publication output remain unchanged. Other screens retain existing styling. All prior refs retained; exactly two approved lines in cloud-010/guest.mjs, additions under explicit scope. No external fonts or paid API.
+
+## Product messaging
+No real payment or personal data in pilot. Show that fitting and test submission are free, commercial pricing and terms are not yet offered through this pilot. Do not invent a mapping of the previously proposed three commercial price tiers to six formats; actual commercial pricing/checkout is deferred to the approved readiness stage. No fake social proof or decorative dead buttons.
+
+## Acceptance
+Compare entire Git tree against 002; exactly two allowed integration lines and six additions. Rerun full inherited regression, original passwordless API and browser tests, and unchanged lab browser tests. New Gallery test runs the actual 010 server with an isolated synthetic database: both root routes, no initial cookie, six actual preview templates at 320/390/768/1440 in Chromium and WebKit, photo upload, contact entry, guest order submission and account readback; retain screenshots. Check no document-level overflow. MQI/human visual review and physical iPhone/NFC validation are separate, not implied by CI. Do not mark accepted until all CI jobs pass; no live deployment before separate approval.
