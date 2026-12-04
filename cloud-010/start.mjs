@@ -4,5 +4,5 @@ import {migrateDirector} from '../cloud-008/director.mjs';
 import {directorApp} from '../cloud-008/server.mjs';
 import {config,assertDedicated,provision} from './bootstrap.mjs';
 const opts=config(),db=pool();let server;
-try{await assertDedicated(db);await migrate(db);await migratePublication(db);await migrateDirector(db);await provision(db,opts.passwords);server=await directorApp(db,opts);server.requestTimeout=30000;server.listen(Number(process.env.PORT||3000),'0.0.0.0');console.log('Modenna Unity 010 pilot started; demo roles provisioned')}catch(e){console.error('Pilot startup rejected:',e.message);await db.end();process.exitCode=1}
+try{await assertDedicated(db);await migrate(db);await migratePublication(db);await migrateDirector(db);await provision(db,opts.passwords,{rotate:opts.rotate});server=await directorApp(db,opts);server.requestTimeout=30000;server.listen(Number(process.env.PORT||3000),'0.0.0.0');console.log('Modenna Unity 010 pilot started; demo roles provisioned')}catch(e){console.error('Pilot startup rejected:',e.message);await db.end();process.exitCode=1}
 if(server)for(const sig of ['SIGTERM','SIGINT'])process.on(sig,()=>server.close(async()=>{await db.end();process.exit(0)}));
