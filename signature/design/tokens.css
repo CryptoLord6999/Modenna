@@ -52,3 +52,12 @@
 @media (prefers-reduced-motion: reduce) {
   [data-mdn-surface] .mdn-action {transition:none;}
 }
+
+/* Perfection 004: common outer-shell wordmark; card documents untouched. */
+body[data-mdn-surface] header .brand,
+body[data-mdn-surface="gallery"] > header .wordmark,
+body[data-mdn-surface="atelier"] header strong {
+ font:500 30px/.95 var(--mdn-serif);letter-spacing:-.07em;
+}
+body[data-mdn-surface] header :is(.brand,.wordmark) {min-height:44px;display:inline-flex;align-items:center}
+body[data-mdn-surface] :is(button,input,select,textarea):focus-visible {outline:2px solid var(--mdn-focus);outline-offset:3px}
