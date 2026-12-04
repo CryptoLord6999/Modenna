@@ -4,6 +4,7 @@ import {tx} from '../cloud-006/db.mjs';
 import {digest,cookieToken,sessionUser,hashPassword} from '../cloud-006/auth.mjs';
 import {HttpError} from '../cloud-006/service.mjs';
 import {directorApp} from '../cloud-008/server.mjs';
+import {renderGallery} from '../signature/gallery/render.mjs';
 const read=p=>readFile(new URL(p,import.meta.url),'utf8');
 const age=604800,cap=100;
 export async function migrateGuests(db){await tx(db,async c=>{await c.query('SELECT pg_advisory_xact_lock(10102027)');await c.query('CREATE TABLE IF NOT EXISTS pilot_guests (user_id uuid PRIMARY KEY REFERENCES cloud_users(id), created_at timestamptz NOT NULL DEFAULT now())')})}
@@ -17,6 +18,7 @@ page=page.replace('</header>','<a href="/desk">Мои заказы</a></header>'
 const a=page.indexOf("by('order-form').onsubmit="),b=page.indexOf("by('receipt-download').onclick=",a);if(a<0||b<0)throw Error('Guest client adapter mismatch');
 page=page.slice(0,a)+(await read('./guest-client.js'))+'\n'+page.slice(b);
 const restore=page.indexOf('try{const id=sessionStorage.getItem(receiptKey)');if(restore<0)throw Error('Guest restore adapter mismatch');page=page.slice(0,restore)+'render();\n</script></body></html>';
+page=await renderGallery(page);
 const csp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'";
 let concurrent=0;
 server.removeAllListeners('request');server.on('request',async(req,res)=>{try{
