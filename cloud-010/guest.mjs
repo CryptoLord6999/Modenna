@@ -7,13 +7,14 @@ import {directorApp} from '../cloud-008/server.mjs';
 import {renderGallery} from '../signature/gallery/render.mjs';
 import {renderSmart} from '../signature/smart/render.mjs';
 import {commandRoutes} from '../signature/command/render.mjs';
+import {clientService} from '../signature/executive/service.mjs';
 const read=p=>readFile(new URL(p,import.meta.url),'utf8');
 const age=604800,cap=100;
 export async function migrateGuests(db){await tx(db,async c=>{await c.query('SELECT pg_advisory_xact_lock(10102027)');await c.query('CREATE TABLE IF NOT EXISTS pilot_guests (user_id uuid PRIMARY KEY REFERENCES cloud_users(id), created_at timestamptz NOT NULL DEFAULT now())')})}
 const json=(res,status,data,extra={})=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",'Referrer-Policy':'no-referrer',...extra});res.end(JSON.stringify(data))};
 async function emptyBody(req){if(!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||''))throw new HttpError(415,'JSON required');let size=0,chunks=[];for await(const chunk of req){size+=chunk.length;if(size>256)throw new HttpError(413,'Payload too large');chunks.push(chunk)}try{const b=JSON.parse(Buffer.concat(chunks).toString());if(!b||Array.isArray(b)||typeof b!=='object'||Object.keys(b).length)throw Error()}catch{throw new HttpError(400,'Invalid request')}}
 export async function guestApp(db,opts){
-const server=await directorApp(db,{...opts,signatureAtelier:true}),handler=server.listeners('request')[0];
+const server=await directorApp(db,{...opts,signatureAtelier:true,signatureExecutive:true}),handler=server.listeners('request')[0];
 let page=await read('../spatial/client-004/index.html');
 page=page.replaceAll('Демонстрационная версия оформления: заявка сохраняется только в этой вкладке. Оплата и отправка оператору не выполняются.','Тестовая заявка отправляется оператору без регистрации. Доступ к заказам на этом устройстве сохраняется 7 дней. Не вводите реальные персональные данные.').replaceAll('Сохранить тестовую заявку','Отправить заявку').replaceAll('Тестовая заявка сохранена','Заявка принята').replaceAll('Содержимое сохранено в текущей вкладке; оператор пока не уведомлён.','Заявка сохранена на сервере. Откройте «Мои заказы» в этом браузере.').replaceAll('Данные примерки не отправляются на сервер.','Данные примерки передаются серверу только при оформлении заявки.').replaceAll('Заявка не отправлена на сервер','Заявка сохранена на сервере');
 page=page.replace('</header>','<a href="/desk">Мои заказы</a></header>');
@@ -28,6 +29,7 @@ let concurrent=0;
 server.removeAllListeners('request');server.on('request',async(req,res)=>{try{
 const path=new URL(req.url,'http://local').pathname;
 if(command(req,res,path))return;
+if(req.method==='GET'&&path.startsWith('/api/client/service/'))return json(res,200,await clientService(db,await sessionUser(db,cookieToken(req)),path.slice('/api/client/service/'.length)));
 if(req.method==='GET'&&(path==='/'||path==='/client')){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':csp,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});return res.end(page)}
 if(req.method==='POST'&&path==='/api/guest-session'){
 if(req.headers.origin!==opts.origin)throw new HttpError(403,'Origin rejected');await emptyBody(req);
