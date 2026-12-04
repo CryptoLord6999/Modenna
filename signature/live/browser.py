@@ -54,8 +54,13 @@ try:
                 first=page.request.get(api+"/revisions/1").json()["design"]
                 page.get_by_role("button",name="На контроль качества").click()
                 expect(page.get_by_role("button",name="На согласование")).to_be_disabled()
-                for key in ("profile","contacts","media","mobile"):
+                for count,key in enumerate(("profile","contacts","media","mobile"),1):
                     page.locator(f'#qc [data-check="{key}"]').check()
+                    # Wait for the authoritative server response and rerender before
+                    # issuing the next version-checked action. Busy actions are ignored.
+                    expect(page.locator("#live-quality li").filter(has_text="Пройдено ·")).to_have_count(count)
+                    expect(page.locator("#status")).to_have_text("Сохранено")
+                expect(page.get_by_role("button",name="На согласование")).to_be_enabled()
                 expect(page.locator("#live-quality li").filter(has_text="Пройдено ·")).to_have_count(4)
                 page.get_by_role("button",name="На согласование").click()
                 expect(page.locator("#live-approval")).to_have_text("На согласовании версия 1")
@@ -94,8 +99,13 @@ try:
                 visitor.reload();expect(visitor.locator("#name")).to_have_text(name)
                 page.screenshot(path=str(SCREENS/f"{engine}-{width}-restore.png"),full_page=True)
                 page.get_by_role("button",name="На контроль качества").click()
-                for key in ("profile","contacts","media","mobile"):
+                for count,key in enumerate(("profile","contacts","media","mobile"),1):
                     page.locator(f'#qc [data-check="{key}"]').check()
+                    # Wait for the authoritative server response and rerender before
+                    # issuing the next version-checked action. Busy actions are ignored.
+                    expect(page.locator("#live-quality li").filter(has_text="Пройдено ·")).to_have_count(count)
+                    expect(page.locator("#status")).to_have_text("Сохранено")
+                expect(page.get_by_role("button",name="На согласование")).to_be_enabled()
                 page.get_by_role("button",name="На согласование").click()
                 expect(page.locator("#live-approval")).to_have_text("На согласовании версия 3")
                 open_order(g);g.once("dialog",lambda d:d.accept());g.get_by_role("button",name="Согласовать версию 3").click()
