@@ -1,0 +1,12 @@
+[data-mdn-surface="client"]{--bg:var(--mdn-bg);--ink:var(--mdn-ink);--muted:var(--mdn-muted);--line:var(--mdn-line);--accent:var(--mdn-accent)}
+[data-mdn-surface="client"] header{background:var(--mdn-panel)}
+[data-mdn-surface="client"] #workspace{gap:16px}
+[data-mdn-surface="client"] #workspace aside,[data-mdn-surface="client"] #workspace article{background:var(--mdn-panel);padding:clamp(12px,2vw,24px);border:1px solid var(--mdn-line);border-radius:8px;min-width:0}
+[data-mdn-surface="client"] #workspace h1{font-family:var(--mdn-serif);font-weight:500;letter-spacing:-.04em}
+[data-mdn-surface="client"] #client-overview{padding:12px 0;border-bottom:1px solid var(--mdn-line);font-size:13px;overflow-wrap:anywhere}
+[data-mdn-surface="client"] #client-service{padding:16px;margin:16px 0;background:#f0f2ed;border:1px solid var(--mdn-line);border-radius:6px;overflow-wrap:anywhere}
+[data-mdn-surface="client"] #client-service h3{margin:0 0 8px;font-size:17px}
+[data-mdn-surface="client"] #client-service p{margin:6px 0}
+[data-mdn-surface="client"] #queue button{min-height:44px;text-align:left;overflow-wrap:anywhere}
+[data-mdn-surface="client"] #identity{max-width:100%;overflow-wrap:anywhere}
+[data-mdn-surface="client"] #client-service [hidden],#client-overview[hidden],#client-service[hidden]{display:none}
