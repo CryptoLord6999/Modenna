@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark light"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#141919"><title>Алекс · Элитная недвижимость</title><link rel="stylesheet" href="max.css"><script defer src="max.js"></script></head>
+<body><main id="deck" aria-label="Визитка Алекса">
+<section id="cover" class="screen" aria-labelledby="name">
+<img class="portrait" src="portrait.webp" alt="" width="900" height="1350" fetchpriority="high" draggable="false">
+
+<div class="identity"><h1 id="name" tabindex="-1">Алекс</h1><p>Элитная недвижимость</p>
+<nav class="contacts" aria-label="Связаться с Алексом">
+<a href="#contact-demo" data-demo-contact><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4l-1 3c0 7 6 13 13 13l4-1v-3l-5-2-2 2c-2-1-4-3-5-5l2-2z"/></svg>Позвонить</a>
+<a href="#contact-demo" data-demo-contact><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 18-7-4 17-5-4-4 2 1-6 8-5-9 5z"/></svg>Telegram</a>
+<a href="#contact-demo" data-demo-contact><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/><path d="M16 8h1"/></svg>Instagram</a>
+</nav></div>
+<button class="assist-control" id="forward" type="button">Открыть объекты</button>
+</section>
+<section id="atlas" class="screen" aria-labelledby="atlas-title" hidden>
+<button id="back" type="button" class="assist-control">На обложку</button><h2 class="sr-only" id="atlas-title" tabindex="-1">Объекты</h2><div class="filters" role="group" aria-label="Тип недвижимости"><button data-kind="flat" type="button" aria-pressed="true">Квартиры</button><button data-kind="house" type="button" aria-pressed="false">Дома</button></div>
+<div id="items"></div><button id="catalog-step" type="button" aria-haspopup="dialog" aria-controls="picker">Все объекты <span aria-hidden="true">⌃</span></button>
+</section>
+<section id="object" class="screen" aria-labelledby="object-title" hidden>
+<header class="header"><button id="object-back" class="back" type="button" aria-label="К объектам"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg></button><span id="counter" role="status"></span><button id="object-picker" class="picker-glass" type="button" aria-haspopup="dialog" aria-controls="picker">Все объекты</button></header>
+<div id="photo-view"><img id="photo-adjacent" alt="" aria-hidden="true" draggable="false" hidden><img id="photo" alt="" width="700" height="900" draggable="false"></div>
+<div id="pager"><button id="prev" type="button" aria-label="Предыдущая фотография">‹</button><button id="next" type="button" aria-label="Следующая фотография">›</button></div>
+<footer class="object-copy"><p id="demo-detail" hidden>Демо-объект · не предложение Алекса</p><h2 id="object-title" tabindex="-1"></h2><a href="#contact-demo" data-demo-contact aria-label="Спросить у демоконтакт в Instagram">Спросить у Алекса</a></footer>
+</section>
+<p id="contact-demo" class="demo-toast" role="status" hidden>Демо: реальные звонки и сообщения отключены</p></main>
+<dialog id="picker" aria-labelledby="picker-title">
+<div class="chooser-handle" aria-hidden="true"></div>
+<h2 class="sr-only" id="picker-title">Все объекты</h2><button id="picker-close" type="button" aria-label="Закрыть список"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 8 8m0-8-8 8"/></svg></button>
+<div id="picker-items"></div>
+</dialog></body></html>
