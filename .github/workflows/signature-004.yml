@@ -1,0 +1,191 @@
+name: Signature 004 Smart Experience
+on:
+  push:
+    branches: ['modenna-signature-004']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inherited-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: modenna
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: modenna
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U modenna"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://modenna:local_ci_only@localhost:5432/modenna
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 unity/check_baseline.py
+      - run: python3 signature/smart/check.py
+      - run: python3 -m unittest discover -s pilot -p 'test_*.py' -v
+      - run: node --test spatial/operator-005/orders.test.mjs
+      - run: npm --prefix cloud-006 install
+      - run: npm --prefix cloud-007 install
+      - run: npm --prefix cloud-006 test
+      - run: npm --prefix cloud-007 test
+      - run: node --test cloud-008/integration.test.mjs
+      - run: node cloud-009/performance.mjs
+      - name: Dependency audit (high and critical)
+        run: |
+          npm --prefix cloud-006 audit --omit=dev --audit-level=high
+          npm --prefix cloud-007 audit --omit=dev --audit-level=high
+      - run: python3 -m pip install beautifulsoup4==4.13.4 playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium webkit
+      - run: python3 cloud-007/browser-test.py
+      - run: python3 cloud-008/browser-test.py
+      - run: |
+          python3 unity/templates/build.py /tmp/u2.html
+          cmp unity/templates/index.html /tmp/u2.html
+          python3 unity/templates/browser-test.py
+          python3 spatial/studio-005/browser-test.py
+          python3 spatial/client-004/browser-test.py
+          python3 spatial/operator-005/browser-test.py
+      - run: python3 cloud-009/browser-test.py
+      - run: AUDIT_BROWSER=webkit python3 cloud-009/browser-test.py
+      - name: Restore complete test database
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-16
+          bash cloud-009/restore-test.sh
+      - name: Visual evidence (synthetic CI data only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signature-004-inherited-evidence
+          path: |
+            audit-screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
+  passwordless-api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: modenna
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: modenna
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U modenna"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://modenna:local_ci_only@localhost:5432/modenna
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 unity/check_baseline.py
+      - run: python3 signature/smart/check.py
+      - run: npm --prefix cloud-006 install
+      - run: npm --prefix cloud-007 install
+      - run: node --test cloud-010/pilot.test.mjs
+      - run: npm --prefix cloud-006 audit --omit=dev --audit-level=high
+      - run: npm --prefix cloud-007 audit --omit=dev --audit-level=high
+  passwordless-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: modenna
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: modenna
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U modenna"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://modenna:local_ci_only@localhost:5432/modenna
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 signature/smart/check.py
+      - run: npm --prefix cloud-006 install
+      - run: npm --prefix cloud-007 install
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium webkit
+      - run: python3 signature/browser_baseline.py
+      - run: python3 signature/gallery/browser.py
+      - run: python3 signature/smart/browser.py
+      - name: Guest browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signature-004-passwordless-evidence
+          path: |
+            signature-evidence/
+            signature-gallery-evidence/
+            signature-smart-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+  design-foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium webkit
+      - run: python3 signature/smart/check.py
+      - run: python3 -c "import runpy; runpy.run_path('signature/design/check.py')['browser_checks']()"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify outer-document-only adapter
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {renderGallery} from './signature/gallery/render.mjs';
+          const input=await readFile('./spatial/client-004/index.html','utf8');
+          const output=await renderGallery(input);
+          assert.equal(output.slice(output.indexOf('<script')),input.slice(input.indexOf('<script')));
+          assert.match(output,/data-mdn-surface="gallery"/);
+          await assert.rejects(renderGallery(input.replace('</head>','')));
+          const {renderSmart}=await import('./signature/smart/render.mjs');
+          const smart=await renderSmart(output.replace(/\s+$/,''));
+          const originalScript=output.slice(output.indexOf('<script'),output.lastIndexOf('</script></body></html>')+9);
+          assert.equal(smart.slice(smart.indexOf('<script'),smart.indexOf('<script id="signature-smart-script">')),originalScript);
+          assert.match(smart,/id="smart-review-format"/);
+          await assert.rejects(renderSmart(output.replace('id="collection"','id="missing"')));
+          console.log('PASS unchanged renderer and fail-closed Gallery/Smart anchors');
+          JS
+      - name: Design lab screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signature-004-design-evidence
+          path: signature-design-evidence/
+          if-no-files-found: warn
+          retention-days: 7
