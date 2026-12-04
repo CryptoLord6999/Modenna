@@ -39,6 +39,10 @@ try:
                     expect(frame.locator(".portrait")).to_have_attribute("src",__import__("re").compile(r"^data:image/png;base64,"))
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),(engine,width,key)
                     if width==390:page.locator("#native-preview-frame").screenshot(path=str(OUT/f"{engine}-{width}-{key}.png"))
+                # Mobile original preview must occupy a scrollport outside the navigation area.
+                if width<=760:
+                    assert page.locator(".dock").evaluate("e=>getComputedStyle(e).position")=="static"
+                    assert page.evaluate("document.getElementById('workspace').getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top"),(engine,width)
                 # Direct name manipulation delegates to the original input, not a second store.
                 frame.locator("#name").click()
                 expect(page.locator("#name")).to_be_focused()
@@ -52,6 +56,7 @@ try:
                 page.locator("#reset").click();expect(frame.locator("#name")).to_have_text("Анна Орлова")
                 page.locator("#native-preview-toggle").click()
                 expect(host).to_be_hidden();expect(page.locator("#sample-card")).to_be_visible()
+                if width<=760:assert page.locator(".dock").evaluate("e=>getComputedStyle(e).position")=="fixed"
                 assert not external,external
                 assert not errors,errors
                 ctx.close()
