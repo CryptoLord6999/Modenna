@@ -36,3 +36,13 @@
 .native-preview-frame{display:block;width:100%;height: min(660px,78dvh);min-height:460px;border:0;border-radius:12px;background:#202923}
 .native-format-description{color:var(--muted);font-size:12px;font-weight:400;line-height:1.45}
 @media(max-width:760px){.native-preview-frame{height: min(590px,76dvh);min-height:400px}.format{min-height:150px}.native-preview-toolbar button{width:100%}}
+
+/* Native 003 mobile preview: the Dock is outside the scrollport, never above the iframe. */
+@media(max-width:760px){
+ .native-preview-active .shell{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden;padding-bottom:0}
+ .native-preview-active .topbar{flex:none}
+ .native-preview-active #workspace{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;align-self:stretch;margin:0;scroll-padding:12px}
+ .native-preview-active .dock{position:static;order:3;flex:none;margin:4px 8px calc(8px + env(safe-area-inset-bottom))}
+ .native-preview-active footer{order:2;flex:none;padding:6px 14px}
+ .native-preview-active .native-preview-frame{height:clamp(280px,calc(100dvh - 230px),540px);min-height:0}
+}
