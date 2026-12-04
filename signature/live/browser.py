@@ -48,11 +48,11 @@ try:
                 expect(f.locator("#name")).to_have_value(name)
                 f.locator("#portrait").set_input_files({"name":"portrait.png","mimeType":"image/png","buffer":picture})
                 expect(f.locator("#atelier-photo-detail")).to_have_text("48 × 64 px")
-                page.get_by_role("button",name="Сохранить макет").click()
+                # The review action already saves the canvas before advancing.
+                page.get_by_role("button",name="На контроль качества").click()
                 expect(page.locator("#status")).to_have_text("Макет сохранён на сервере",timeout=20000)
                 expect(page.locator("#live-version")).to_have_text("Версия 1")
                 first=page.request.get(api+"/revisions/1").json()["design"]
-                page.get_by_role("button",name="На контроль качества").click()
                 expect(page.get_by_role("button",name="На согласование")).to_be_disabled()
                 for count,key in enumerate(("profile","contacts","media","mobile"),1):
                     page.locator(f'#qc [data-check="{key}"]').check()
@@ -99,6 +99,15 @@ try:
                 visitor.reload();expect(visitor.locator("#name")).to_have_text(name)
                 page.screenshot(path=str(SCREENS/f"{engine}-{width}-restore.png"),full_page=True)
                 page.get_by_role("button",name="На контроль качества").click()
+                expect(page.locator("#status")).to_have_text("Макет сохранён на сервере",timeout=20000)
+                expect(page.get_by_role("button",name="На согласование")).to_be_disabled()
+                # Legacy review saves again; JSONB key ordering may produce
+                # an equivalent extra immutable revision. Check the actual
+                # snapshot, and require consent for exactly that revision.
+                final_revision=page.request.get(api).json()["revision"]
+                assert final_revision in (3,4),final_revision
+                assert page.request.get(api+f"/revisions/{final_revision}").json()["design"]==first
+                assert page.request.get(api+"/revisions/3").json()["design"]==first
                 for count,key in enumerate(("profile","contacts","media","mobile"),1):
                     page.locator(f'#qc [data-check="{key}"]').check()
                     # Wait for the authoritative server response and rerender before
@@ -107,16 +116,18 @@ try:
                     expect(page.locator("#status")).to_have_text("Сохранено")
                 expect(page.get_by_role("button",name="На согласование")).to_be_enabled()
                 page.get_by_role("button",name="На согласование").click()
-                expect(page.locator("#live-approval")).to_have_text("На согласовании версия 3")
-                open_order(g);g.once("dialog",lambda d:d.accept());g.get_by_role("button",name="Согласовать версию 3").click()
-                expect(g.locator("#live-approval")).to_have_text("Согласована версия 3")
+                expect(page.locator("#live-approval")).to_have_text(f"На согласовании версия {final_revision}")
+                open_order(g);g.once("dialog",lambda d:d.accept());g.get_by_role("button",name=f"Согласовать версию {final_revision}").click()
+                expect(g.locator("#live-approval")).to_have_text(f"Согласована версия {final_revision}")
                 assert g.request.get(api+"/publication").json()["revision"]==1
-                g.once("dialog",lambda d:d.accept());g.get_by_role("button",name="Опубликовать версию 3").click()
-                expect(g.locator("#live-publication")).to_have_text("Версия 3 опубликована")
-                assert g.request.get(api+"/publication").json()["url"]==url
+                g.once("dialog",lambda d:d.accept());g.get_by_role("button",name=f"Опубликовать версию {final_revision}").click()
+                expect(g.locator("#live-publication")).to_have_text(f"Версия {final_revision} опубликована")
+                published=g.request.get(api+"/publication").json()
+                assert published["url"]==url and published["revision"]==final_revision
+                assert page.request.get(api+"/revisions/1").json()["design"]==first
                 g.screenshot(path=str(SCREENS/f"{engine}-{width}-published.png"),full_page=True)
                 g.get_by_role("button",name="Снять с публикации").click()
-                expect(g.locator("#live-publication")).to_have_text("Версия 3 снята с публикации")
+                expect(g.locator("#live-publication")).to_have_text(f"Версия {final_revision} снята с публикации")
                 for suffix in ("","/qr.png","/contact.vcf","/nfc.ndef"):assert public.request.get(url+suffix).status==404
                 assert g.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),(engine,width,"overflow")
                 assert not errors,errors
