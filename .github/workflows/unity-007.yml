@@ -1,0 +1,40 @@
+name: Unity 007 Cloud bridge acceptance
+on:
+  push:
+    branches: ['modenna-unity-007']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: modenna
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: modenna
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U modenna"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://modenna:local_ci_only@localhost:5432/modenna
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 unity/check_baseline.py
+      - run: git diff --exit-code a8543f0796a9981b0d69ffe2bef33b80f26bb645 HEAD -- . ':!cloud-007' ':!.github/workflows/unity-007.yml' ':!docs/unity-007-publication.md'
+      - run: npm --prefix cloud-006 install
+      - run: npm --prefix cloud-006 test
+      - run: python3 -m pip install playwright==1.51.0
+      - run: python3 -m playwright install --with-deps chromium
+      - run: python3 cloud-007/browser-test.py
