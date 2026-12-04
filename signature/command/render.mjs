@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {applyLive,liveAssets} from '../live/render.mjs';
 import {applyClient,executiveAssets} from '../executive/render.mjs';
+import {applyAccess} from '../commercial/routes.mjs';
 const read=p=>readFile(new URL(p,import.meta.url),'utf8');
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 function once(s,a,b){
@@ -14,12 +15,12 @@ export function applyCommand(html){
  html=once(html,'<article><h2','<article><p id="command-context" hidden></p><h2');
  return once(html,'<ol id="history">','<h3 id="command-history-label" hidden>История заказа</h3><ol id="history">');
 }
-export async function commandRoutes(){
+export async function commandRoutes({commercial=false}={}){
  const [html,tokens,css,js]=await Promise.all([read('../../cloud-008/desk.html'),read('../design/tokens.css'),read('./command.css'),read('./command.js')]);
  const live=await liveAssets();
  const executive=await executiveAssets();
  const routes=new Map([
-  ['/desk',[applyClient(applyLive(applyCommand(html))),'text/html; charset=utf-8']],
+  ['/desk',[commercial?applyAccess(applyClient(applyLive(applyCommand(html)))):applyClient(applyLive(applyCommand(html))),'text/html; charset=utf-8']],
   ['/signature-client.css',[executive.clientCss,'text/css; charset=utf-8']],
   ['/signature-client.js',[executive.clientJs,'text/javascript; charset=utf-8']],
   ['/signature-live.css',[live.css,'text/css; charset=utf-8']],
