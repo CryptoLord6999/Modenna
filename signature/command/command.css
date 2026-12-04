@@ -29,3 +29,30 @@ body[data-mdn-surface="command"] #status {color:var(--mdn-warning)}
 body[data-mdn-surface="command"] #command-empty {color:var(--mdn-muted);font-size:13px}
 body[data-mdn-surface="command"] #command-history-label {font-size:15px;font-weight:600;margin:24px 0 4px}
 @media(max-width:760px){body[data-mdn-surface="command"] #workspace {grid-template-columns:minmax(0,1fr);gap:20px}body[data-mdn-surface="command"] aside {padding:0 0 16px;border:0;border-bottom:1px solid var(--mdn-line)}body[data-mdn-surface="command"] #command-filter {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}body[data-mdn-surface="command"] #command-filter button {font-size:12px;overflow-wrap:anywhere}body[data-mdn-surface="command"] #queue {max-height:260px;overflow:auto}}
+
+/* Perfection 003 — compact operator queue, canvas-first active production. */
+body[data-mdn-surface="command"] #title {font-size:clamp(25px,3vw,36px);line-height:1.12;overflow-wrap:anywhere}
+body[data-mdn-surface="command"] #command-context {margin:0 0 6px}
+body[data-mdn-surface="command"] #stage,body[data-mdn-surface="command"] #brief {margin:6px 0}
+body[data-mdn-surface="command"] #actions {margin:10px 0}
+body[data-mdn-surface="command"] #perfection-canvas-jump,body[data-mdn-surface="command"] #perfection-queue-jump {font-size:13px;border-color:var(--mdn-line);min-height:44px}
+body[data-mdn-surface="command"] #perfection-canvas-jump {margin-top:8px;width:100%;color:var(--mdn-accent)}
+body[data-mdn-surface="command"] #perfection-queue-jump {margin-bottom:8px}
+body[data-mdn-surface="command"] #canvas {display:block;scroll-margin-top:12px}
+body[data-mdn-surface="command"] #canvas:focus-visible {outline:2px solid var(--mdn-focus);outline-offset:3px}
+body[data-mdn-surface="command"] #live-panel {margin:14px 0}
+@media(min-width:761px){
+ body[data-mdn-surface="command"] #perfection-canvas-jump,body[data-mdn-surface="command"] #perfection-queue-jump {display:none}
+}
+@media(max-width:760px){
+ body[data-mdn-surface="command"] main {padding:12px}
+ body[data-mdn-surface="command"] #workspace {gap:12px}
+ body[data-mdn-surface="command"] aside {padding-bottom:10px}
+ body[data-mdn-surface="command"] h1 {font-size:22px;margin:0 0 8px}
+ body[data-mdn-surface="command"] #command-filter {gap:3px;margin:4px 0}
+ body[data-mdn-surface="command"] #command-filter button {padding:5px 7px;line-height:1.25}
+ body[data-mdn-surface="command"] #command-summary {margin:4px 0}
+ body[data-mdn-surface="command"] #queue {max-height:144px;overscroll-behavior:contain}
+ body[data-mdn-surface="command"] #queue button {min-height:48px;padding:6px 8px}
+ body[data-mdn-surface="command"] #actions button {font-size:13px}
+}
