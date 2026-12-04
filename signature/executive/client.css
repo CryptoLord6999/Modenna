@@ -10,3 +10,19 @@
 [data-mdn-surface="client"] #queue button{min-height:44px;text-align:left;overflow-wrap:anywhere}
 [data-mdn-surface="client"] #identity{max-width:100%;overflow-wrap:anywhere}
 [data-mdn-surface="client"] #client-service [hidden],#client-overview[hidden],#client-service[hidden]{display:none}
+
+/* Perfection 002 — lightweight client workspace; operator surface unaffected. */
+[data-mdn-surface="client"] .brand {font:500 30px/.95 var(--mdn-serif);letter-spacing:-.07em}
+[data-mdn-surface="client"] #client-overview {padding:8px 0;font-size:12px}
+[data-mdn-surface="client"] #client-service {background:transparent;border:0;border-top:1px solid var(--mdn-line);border-radius:0;padding:14px 0;margin:12px 0}
+[data-mdn-surface="client"] #client-next {font-weight:600;line-height:1.45}
+[data-mdn-surface="client"] #client-plan {color:var(--mdn-muted);font-size:13px}
+[data-mdn-surface="client"] #title {font-size:clamp(22px,3vw,32px);line-height:1.15;overflow-wrap:anywhere;margin:6px 0}
+[data-mdn-surface="client"] #brief {font-size:13px;overflow-wrap:anywhere}
+@media(max-width:760px){
+ [data-mdn-surface="client"] #workspace {gap:10px}
+ [data-mdn-surface="client"] #workspace aside,[data-mdn-surface="client"] #workspace article {padding:12px}
+ [data-mdn-surface="client"] #workspace h1 {font-size:24px;margin:0 0 8px}
+ [data-mdn-surface="client"] #queue {max-height:180px;overflow:auto}
+ [data-mdn-surface="client"] #queue button {padding:8px;font-size:13px;line-height:1.35}
+}
