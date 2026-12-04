@@ -1,0 +1,14 @@
+{
+  "name": "modenna-native-shell-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild runtime-entry.js --bundle --format=esm --minify --outfile=motion-runtime.js --legal-comments=inline"
+  },
+  "dependencies": {
+    "motion": "12.23.24"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
