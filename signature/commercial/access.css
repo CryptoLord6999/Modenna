@@ -1,1 +1,12 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f1ea;color:#242825;font:16px/1.5 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:clamp(16px,5vw,48px)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #bbbdb5;padding:0 0 16px}header a{font-size:28px;letter-spacing:-.08em;font-weight:750;text-decoration:none}header span,.eyebrow{font-size:12px;color:#555c57}.eyebrow{text-transform:uppercase;letter-spacing:.12em;margin-top:32px}h1{font:500 clamp(38px,7vw,60px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:12px 0}section{border-top:1px solid #bbbdb5;padding:20px 0}h2{font-size:21px;margin:0 0 10px}label{display:block;color:#555c57;font-size:13px;margin:12px 0 4px}input,button{font:inherit;min-height:44px;border:1px solid #bbbdb5;border-radius:4px;padding:10px 12px;width:100%;margin-bottom:8px}button{background:#36594b;color:#fff;cursor:pointer}button:disabled{opacity:.55}a{color:#36594b}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #36594b;outline-offset:3px}#status{overflow-wrap:anywhere;min-height:24px}#secret[hidden]{display:none}
+/* Perfection 002 — recovery hierarchy; all handlers and security rules unchanged. */
+header a{font:500 30px/.95 Georgia,serif;letter-spacing:-.07em}
+header span{font-size:11px;text-align:right}
+main>p:not(.eyebrow):not(#status){max-width:58ch;color:#555c57}
+section{padding:18px 0}
+section p{font-size:14px;line-height:1.45;margin:6px 0 12px;color:#555c57}
+#issue{background:transparent;color:#36594b;border-color:#36594b;font-weight:600}
+#recover button{font-weight:650}
+#recover input{background:#fff;font-size:16px}
+#status{font-size:14px}
+@media(max-width:480px){.eyebrow{margin-top:20px}h1{font-size:38px;margin:8px 0}main{padding:16px}section{padding:14px 0}}
