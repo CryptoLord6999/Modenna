@@ -40,6 +40,11 @@ jobs:
       - run: npm --prefix cloud-006 test
       - run: npm --prefix cloud-007 test
       - run: node --test cloud-008/integration.test.mjs
+      - run: node cloud-009/performance.mjs
+      - name: Dependency audit (high and critical)
+        run: |
+          npm --prefix cloud-006 audit --omit=dev --audit-level=high
+          npm --prefix cloud-007 audit --omit=dev --audit-level=high
       - run: python3 -m pip install beautifulsoup4==4.13.4 playwright==1.51.0
       - run: python3 -m playwright install --with-deps chromium webkit
       - run: python3 cloud-007/browser-test.py
