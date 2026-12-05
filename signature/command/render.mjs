@@ -15,7 +15,7 @@ export function applyCommand(html){
  html=once(html,'<article><h2','<article><p id="command-context" hidden></p><h2');
  return once(html,'<ol id="history">','<h3 id="command-history-label" hidden>История заказа</h3><ol id="history">');
 }
-export async function commandRoutes({commercial=false}={}){
+export async function commandRoutes({commercial=false,unionCommand}={}){
  const [html,tokens,css,js]=await Promise.all([read('../../cloud-008/desk.html'),read('../design/tokens.css'),read('./command.css'),read('./command.js')]);
  const live=await liveAssets();
  const executive=await executiveAssets();
@@ -28,6 +28,13 @@ export async function commandRoutes({commercial=false}={}){
   ['/signature-command.css',[tokens+'\n'+css,'text/css; charset=utf-8']],
   ['/signature-command.js',[js,'text/javascript; charset=utf-8']]
  ]);
+ if(unionCommand!==undefined){
+  if(typeof unionCommand?.decorate!=='function'||typeof unionCommand.css!=='string'||typeof unionCommand.js!=='string')throw Error('Invalid Union Command adapter');
+  const [page,type]=routes.get('/desk');
+  routes.set('/desk',[unionCommand.decorate(page),type]);
+  routes.set('/union-command.css',[unionCommand.css,'text/css; charset=utf-8']);
+  routes.set('/union-command.js',[unionCommand.js,'text/javascript; charset=utf-8']);
+ }
  return (req,res,path)=>{
   if(req.method!=='GET'||!routes.has(path))return false;
   const [body,type]=routes.get(path);res.writeHead(200,{...headers,'Content-Type':type});res.end(body);return true;
