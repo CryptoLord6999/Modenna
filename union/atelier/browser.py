@@ -64,6 +64,9 @@ try:
                 for index,key in enumerate(formats,1):
                     f.locator(f'[data-id="{key}"]').click()
                     expect(f.locator(f'[data-id="{key}"]')).to_have_attribute("aria-pressed","true")
+                    expect(f.locator("#union-format-index")).to_have_text(f"{index:02d} / 06")
+                    if key=="one":expect(f.locator("#union-objects")).to_be_disabled()
+                    else:expect(f.locator("#union-objects")).to_be_enabled()
                     expect(f.frame_locator("#preview").locator("#name")).to_have_text(name)
                     if engine=="chromium" and width==390:
                         f.locator("#preview").screenshot(path=str(SCREENS/f"format-{key}.png"))
