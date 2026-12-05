@@ -355,8 +355,8 @@ body[data-union-client="003"] .union-format-nav button:focus-visible,
 body[data-union-client="003"] .mobile-picker select:focus-visible {outline-color:#fcfeff}
 body[data-union-client="003"] .mobile-picker label,
 body[data-union-client="003"] .stage-foot {color:var(--stage-secondary)}
-body[data-union-client="003"] .mobile-picker select {color:#eef5fa;background:#ffffff16;border-color:#abc1cd80}
-body[data-union-client="003"] .mobile-picker option {background:#202f3c;color:#fff}
+body[data-union-client="003"] .mobile-picker select {color:#172b39;background:#e1edf2;border-color:#abc1cd}
+body[data-union-client="003"] .mobile-picker option {background:#e1edf2;color:#172b39}
 @media(min-width:761px) {
  body[data-union-client="003"] .hero .intro {padding-top:clamp(54px,9vh,105px)}
 }
