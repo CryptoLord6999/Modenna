@@ -27,7 +27,7 @@ page=await renderGallery(page);
 page=await renderSmart(page);
 // Opt-in Union Client presentation only; default guest page is unchanged.
 if(opts.unionClientDecorator!==undefined){if(typeof opts.unionClientDecorator!=='function')throw Error('Invalid Union Client decorator');page=await opts.unionClientDecorator(page)}
-const command=await commandRoutes({commercial:!!opts.signatureCommercial,unionCommand:opts.unionCommand});
+const command=await commandRoutes({commercial:!!opts.signatureCommercial,unionCommand:opts.unionCommand,unionLive:opts.unionLive});
 const access=opts.signatureCommercial?await accessRoutes(db,opts):null;
 const csp="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; frame-src 'self' about:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'";
 let concurrent=0;
