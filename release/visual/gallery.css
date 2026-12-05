@@ -108,3 +108,112 @@ body[data-union-client="003"] .gallery-pilot p {font-size:14px}
  body[data-union-client="003"] .order h2 {font-size:38px}
  body[data-union-client="003"] .gallery-pilot {gap:12px}
 }
+
+/* Liquid Glass belongs to the showroom; each card keeps its own visual identity. */
+body[data-union-client="003"] {
+ --mdn-bg:#eef2f6;--mdn-panel:#ffffffa8;--mdn-ink:#1c2631;
+ --mdn-muted:#4d5d6b;--mdn-line:#a9b6c1;--mdn-accent:#263647;
+ --mdn-focus:#263647;--mdn-on-accent:#fff;
+ background:radial-gradient(ellipse at 18% 12%,#cfdeea,transparent 48%),radial-gradient(ellipse at 90% 30%,#e3e5ed,transparent 40%),#eef2f6;
+ background-attachment:fixed;color:var(--mdn-ink);
+}
+body[data-union-client="003"] ::selection {background:#263647;color:#fff}
+body[data-union-client="003"] > header {
+ max-width:1240px;width:calc(100% - 48px);margin:24px auto 0;padding:12px 24px;
+ background:#ffffff96;border:1px solid #ffffffe6;border-radius:24px;
+ backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);
+ box-shadow:0 8px 32px #273b5010;
+}
+body[data-union-client="003"] .wordmark {font-size:32px;letter-spacing:-.04em}
+body[data-union-client="003"] .wordmark i {color:inherit}
+body[data-union-client="003"] main {max-width:1240px;padding:0 48px}
+body[data-union-client="003"] .hero {
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);
+ gap:36px 9%;padding:56px 0 48px;align-items:start;
+}
+body[data-union-client="003"] .intro {grid-column:1;grid-row:1;display:block;padding-top:40px}
+body[data-union-client="003"] h1 {
+ font:600 clamp(44px,4.5vw,60px)/1.03 var(--mdn-sans);
+ letter-spacing:-.04em;margin:0 0 24px;
+}
+body[data-union-client="003"] .intro > .lead {font-size:18px;line-height:1.5;max-width:30ch;color:var(--mdn-muted);margin:0 0 40px}
+body[data-union-client="003"] #start-fitting,
+body[data-union-client="003"] .intro > .note {display:none}
+body[data-union-client="003"] .smart-path {margin:0 0 36px;gap:16px}
+body[data-union-client="003"] .smart-path a {border:0;font-size:13px;gap:4px;padding:0;line-height:1.4}
+body[data-union-client="003"] .smart-path a span {font:inherit;font-weight:600}
+body[data-union-client="003"] .collection {margin:0}
+body[data-union-client="003"] .collection h2 {font:600 20px/1.25 var(--mdn-sans);letter-spacing:-.02em;margin:0 0 16px}
+body[data-union-client="003"] #templates {gap:8px}
+body[data-union-client="003"] .template {min-height:80px;border-radius:12px;padding:10px;border-color:transparent;background:transparent}
+body[data-union-client="003"] .template .name {font:600 16px/1.25 var(--mdn-sans);letter-spacing:0}
+body[data-union-client="003"] .template small {font-size:13px;line-height:1.4;color:var(--mdn-muted)}
+body[data-union-client="003"] .template[aria-pressed=true] {background:#ffffff8c;border:1px solid #fff;box-shadow:none}
+body[data-union-client="003"] .template[aria-pressed=true] .name {color:var(--mdn-ink)}
+body[data-union-client="003"] .template:hover {background:#ffffff70;border-color:#fff}
+body[data-union-client="003"] .stage {
+ grid-column:2;grid-row:1/3;position:static;display:flex;flex-direction:column;align-items:center;gap:0;
+ width:100%;padding:0;background:none;border:0;box-shadow:none;
+}
+body[data-union-client="003"] .stage-head {display:none}
+body[data-union-client="003"] .phone {
+ order:0;width:300px;max-width:100%;padding:5px;border-radius:36px;
+ background:#d3dce4;border:1px solid #7d8e9e8c;
+ box-shadow:0 18px 42px #263e551f;
+}
+body[data-union-client="003"] .phone iframe {height:510px;min-height:0;border-radius:30px}
+body[data-union-client="003"] .union-format-nav {
+ order:1;width:100%;max-width:360px;grid-template-columns:44px 1fr 44px;gap:4px;margin:20px 0 0;padding:10px;
+ border:1px solid #ffffffe6;border-radius:22px;background:#ffffff85;
+ backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);
+ box-shadow:0 8px 24px #273b5009;
+}
+body[data-union-client="003"] #union-personalize {
+ grid-column:1/-1;grid-row:1;justify-content:center;min-height:48px;font-size:16px;font-weight:600;
+ color:#fff;background:#263647;border-radius:13px;padding:10px;
+}
+body[data-union-client="003"] .union-format-nav button {grid-row:2;min-height:44px;border:0;background:none;color:var(--mdn-ink)}
+body[data-union-client="003"] #union-position {grid-row:2;font-size:13px;color:var(--mdn-muted)}
+body[data-union-client="003"] .mobile-picker {order:2;display:flex;max-width:360px;width:100%;margin:12px 0 0}
+body[data-union-client="003"] .mobile-picker label {width:100%;display:flex;align-items:center;gap:12px;font-size:14px}
+body[data-union-client="003"] .mobile-picker select {width:100%;flex:1;min-width:0;margin:0;background:#ffffff80;border-color:#9aabb9;border-radius:10px;font-size:16px}
+body[data-union-client="003"] #mobile-fitting {display:none}
+body[data-union-client="003"] .stage-foot {order:3;width:100%;max-width:360px;margin:12px 0 0;font-size:12px}
+body[data-union-client="003"] .editor {grid-column:1;grid-row:2;margin:0;padding-top:20px}
+body[data-union-client="003"] .editor summary {font:600 24px/1.25 var(--mdn-sans);letter-spacing:-.02em}
+body[data-union-client="003"] .order {padding:40px 0 56px;gap:9%}
+body[data-union-client="003"] .order h2 {font:600 44px/1.06 var(--mdn-sans);letter-spacing:-.035em}
+body[data-union-client="003"] .fields input,
+body[data-union-client="003"] .order input,
+body[data-union-client="003"] .order textarea {background:#ffffffa8;border-color:#9aabb9;border-radius:10px}
+body[data-union-client="003"] .smart-review {background:#ffffff70;border:1px solid #fff;border-radius:14px}
+body[data-union-client="003"] .smart-review h3,
+body[data-union-client="003"] .gallery-pilot h2 {font:600 24px/1.2 var(--mdn-sans);letter-spacing:-.02em}
+body[data-union-client="003"] .cta {border-radius:12px}
+body[data-union-client="003"] .mobile-cta {background:none;border:0;backdrop-filter:none}
+@media(max-width:760px) {
+ body[data-union-client="003"] > header {width:calc(100% - 24px);margin:12px auto 0;padding:8px 12px;gap:6px;border-radius:20px}
+ body[data-union-client="003"] .wordmark {font-size:28px}
+ body[data-union-client="003"] > header .nav a,
+ body[data-union-client="003"] > header > a:last-child {font-size:11px}
+ body[data-union-client="003"] main {padding-inline:18px}
+ body[data-union-client="003"] .hero {display:flex;gap:0;padding:24px 0 32px}
+ body[data-union-client="003"] .intro {display:contents}
+ body[data-union-client="003"] h1 {order:0;font-size:34px;line-height:1.04;margin:0 0 24px}
+ body[data-union-client="003"] h1 br {display:none}
+ body[data-union-client="003"] .stage {order:1;width:100%;align-self:center}
+ body[data-union-client="003"] .phone {width:276px;max-width:100%;border-radius:34px;padding:4px}
+ body[data-union-client="003"] .phone iframe {height:460px;min-height:0;border-radius:29px}
+ body[data-union-client="003"] .union-format-nav {margin-top:16px;max-width:360px;padding:8px;border-radius:20px}
+ body[data-union-client="003"] .intro > .lead {order:2;font-size:17px;margin:28px 0 20px;max-width:32ch}
+ body[data-union-client="003"] .smart-path {order:3;margin:0 0 28px;width:100%;gap:16px}
+ body[data-union-client="003"] .collection {order:4;margin:0}
+ body[data-union-client="003"] .collection h2 {font-size:22px;margin:0 0 12px}
+ body[data-union-client="003"] .editor {order:5;margin:24px 0 0;width:100%}
+ body[data-union-client="003"] .order {gap:24px;grid-template-columns:1fr;padding:32px 0 40px}
+ body[data-union-client="003"] .order h2 {font-size:36px}
+}
+@supports not (backdrop-filter:blur(1px)) {
+ body[data-union-client="003"] > header,
+ body[data-union-client="003"] .union-format-nav {background:#f5f8fb}
+}
