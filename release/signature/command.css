@@ -1,0 +1,28 @@
+/* Scope: authenticated operator only. Existing actions, canvas and queue nodes are unchanged. */
+body[data-signature-release="001"]{color-scheme:dark}
+body[data-signature-release="001"] #release-queue-fold{min-width:0}
+body[data-signature-release="001"] #release-queue-summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--mdn-accent);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+body[data-signature-release="001"] #release-queue-summary:focus-visible{outline:2px solid var(--mdn-focus);outline-offset:3px}
+body[data-signature-release="001"] #command-filter button{line-height:1.2}
+body[data-signature-release="001"] #queue button{line-height:1.25}
+@media(min-width:761px){body[data-signature-release="001"] #release-queue-summary{margin-bottom:4px}}
+@media(max-width:760px){
+ body[data-signature-release="001"] header{padding:8px 12px;gap:4px 8px}
+ body[data-signature-release="001"] header .brand{font-size:26px}
+ body[data-signature-release="001"] #identity{font-size:11px}
+ body[data-signature-release="001"] #workspace{gap:8px}
+ body[data-signature-release="001"] aside{padding:0 0 6px}
+ body[data-signature-release="001"] aside h1{font-size:20px;margin:0}
+ body[data-signature-release="001"] #release-queue-summary{padding:9px 0}
+ body[data-signature-release="001"] #command-filter{display:flex;flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px;overscroll-behavior-x:contain}
+ body[data-signature-release="001"] #command-filter button{flex:0 0 auto;padding:6px 9px;border-color:var(--mdn-line)}
+ body[data-signature-release="001"] #queue{max-height:144px}
+ body[data-signature-release="001"][data-release-active="true"] #title{font-size:24px;margin:2px 0}
+ body[data-signature-release="001"][data-release-active="true"] #union-order-context{margin:5px 0;padding:5px 0}
+ body[data-signature-release="001"][data-release-active="true"] #union-next{font-size:12px;margin:2px 0 4px}
+ body[data-signature-release="001"][data-release-active="true"] #union-order-tools{flex-wrap:nowrap;overflow-x:auto;gap:4px}
+ body[data-signature-release="001"][data-release-active="true"] #union-order-tools button{flex:0 0 auto}
+ body[data-signature-release="001"][data-release-active="true"] #perfection-queue-jump{margin-bottom:4px}
+ body[data-signature-release="001"][data-release-active="true"] #actions{margin:6px 0}
+ body[data-signature-release="001"] #canvas{height:740px}
+}
