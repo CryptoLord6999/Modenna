@@ -17,15 +17,15 @@ export async function visualClient(page){
  let head=base.slice(0,cut);
  const copy=[
   ['<p class="product-type">Цифровые визитки · Индивидуальный дизайн</p>','<p class="product-type signature-type">Цифровые визитки на заказ</p>'],
-  ['<h1>Ваше имя.<br><em>Ваша история.</em></h1>','<h1><span>Визитка, которой</span> <em>легко поделиться</em></h1>'],
-  ['Шесть авторских композиций. Примерьте свою цифровую визитку, добавьте имя и портрет, а затем передайте заявку в студию.','Фото, контакты и работы на одной странице. Достаточно отправить ссылку в чат'],
-  ['id="union-personalize" href="#fitting">Мои данные','id="union-personalize" href="#fitting">Примерить со своим фото']
+  ['<h1>Ваше имя.<br><em>Ваша история.</em></h1>','<h1><span>Визитка</span> <em>не на бумаге</em></h1>'],
+  ['Шесть авторских композиций. Примерьте свою цифровую визитку, добавьте имя и портрет, а затем передайте заявку в студию.','Фото, контакты и работы по одной ссылке'],
+  ['id="union-personalize" href="#fitting">Мои данные','id="union-personalize" href="#fitting">Примерить свою']
  ];
  for(const [from,to] of copy){
   if(head.split(from).length!==2)throw Error('Client showroom anchor mismatch');
   head=head.replace(from,()=>to);
  }
- const pick='<a id="union-personalize" href="#fitting">Примерить со своим фото</a>';
+ const pick='<a id="union-personalize" href="#fitting">Примерить свою</a>';
  const previous='<a class="cta" href="#fitting" id="start-fitting">Примерить визитку</a><p class="note">Примерка без регистрации и оплаты.</p>';
  if(head.split(pick).length!==2||head.split(previous).length!==2)throw Error('Client CTA anchor mismatch');
  head=head.replace(pick,'').replace(previous,()=>'<a id="start-fitting" href="#fitting" hidden>Примерить визитку</a>'+pick+'<p class="note sales-note">Для примерки не нужен аккаунт</p>');
