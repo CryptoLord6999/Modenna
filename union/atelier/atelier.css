@@ -1,0 +1,18 @@
+/* Union 004: canvas-first outer workspace, never modify the embedded card. */
+body[data-union-atelier="004"]{--mdn-bg:#181e1c;--mdn-panel:#232c28;--mdn-ink:#eef0e7;--mdn-muted:#b1beb4;--mdn-line:#49574f;--mdn-accent:#a8c2ad;--mdn-on-accent:#15261c;--mdn-focus:#bdd8c1;background:var(--mdn-bg);color:var(--mdn-ink);color-scheme:dark}
+body[data-union-atelier="004"] main{grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:clamp(16px,3vw,40px);max-width:1460px}
+body[data-union-atelier="004"] main>section:first-child{grid-column:2;grid-row:1;min-width:0}
+body[data-union-atelier="004"] .preview{grid-column:1;grid-row:1;padding:clamp(10px,2vw,22px);background:#111714;border:1px solid var(--mdn-line);border-radius:16px;min-width:0}
+body[data-union-atelier="004"] .preview iframe{max-width:430px;margin:auto;height:clamp(460px,68vh,720px);min-height:460px;border-radius:20px}
+body[data-union-atelier="004"] .previewhead{margin-bottom:4px}
+body[data-union-atelier="004"] #union-context{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:6px 0}
+body[data-union-atelier="004"] #atelier-summary{flex:1 1 120px;margin:0}
+body[data-union-atelier="004"] #union-format-index,body[data-union-atelier="004"] #union-edit-state{font-size:11px;color:var(--mdn-muted);font-variant-numeric:tabular-nums}
+body[data-union-atelier="004"] #union-tools{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+body[data-union-atelier="004"] #union-tools button{flex:1 1 auto;padding:6px 8px;min-height:44px;font-size:12px}
+body[data-union-atelier="004"] #union-tools button[aria-pressed=true]{background:var(--mdn-accent);color:var(--mdn-on-accent)}
+body[data-union-atelier="004"] button:disabled{opacity:.5;cursor:default}
+body[data-union-atelier="004"] .unity-tools{position:static;background:transparent}
+body[data-union-atelier="004"] .u-help{font-size:12px}
+body[data-union-atelier="004"] h1{font:400 clamp(26px,3.8vw,42px)/1.1 Georgia,serif}
+@media(max-width:850px){body[data-union-atelier="004"] main{display:flex;flex-direction:column;gap:14px;padding:10px}body[data-union-atelier="004"] .preview{order:-1;position:static;width:100%;padding:8px}body[data-union-atelier="004"] main>section:first-child{width:100%}body[data-union-atelier="004"] .preview iframe{height:clamp(460px,68dvh,720px)}body[data-union-atelier="004"] #union-tools button{font-size:11px;padding:6px}}
