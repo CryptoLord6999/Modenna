@@ -1,0 +1,36 @@
+"""Run the unchanged 001 scenario on the 002 entry, with additive visual checks."""
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+source=(ROOT/"release/signature/browser.py").read_text(encoding="utf-8")
+def replace(old,new):
+    global source
+    assert source.count(old)==1,old
+    source=source.replace(old,new,1)
+replace('ORIGIN="http://127.0.0.1:8803"','ORIGIN="http://127.0.0.1:8804"')
+replace('"signature-release-001-evidence"','"signature-release-002-evidence"')
+replace('PORT="8803"','PORT="8804"')
+replace('MODENNA_SIGNATURE_RELEASE="1",LOCAL_INSECURE','MODENNA_SIGNATURE_RELEASE="1",MODENNA_VISUAL_EXCELLENCE="1",LOCAL_INSECURE')
+replace('"release/signature/start.mjs"','"release/visual/start.mjs"')
+replace('expect(g.locator("body")).to_have_attribute("data-union-client","003")','''expect(g.locator("body")).to_have_attribute("data-union-client","003")
+                expect(g.locator("#release-visual-gallery")).to_have_count(1)''')
+replace('''expect(page.locator("#release-queue-fold")).to_have_attribute("open","")
+                page.locator(f'#queue button[data-id="{rid}"]').click()''','''expect(page.locator("#release-queue-fold")).to_have_attribute("open","")
+                expect(page.locator("#command-filter")).to_be_visible()
+                expect(page.locator("#command-summary")).to_contain_text("доступных заказов")
+                page.locator('[data-command-stage="approved"]').click()
+                expect(page.locator(f'#queue button[data-id="{rid}"]')).to_be_hidden()
+                page.locator('[data-command-stage="received"]').click()
+                expect(page.locator(f'#queue button[data-id="{rid}"]')).to_be_visible()
+                page.locator('[data-command-stage="all"]').click()
+                page.locator(f'#queue button[data-id="{rid}"]').click()''')
+replace('expect(f.locator("body")).to_have_attribute("data-union-atelier","004")','''expect(f.locator("body")).to_have_attribute("data-union-atelier","004")
+                expect(f.locator("#release-visual-atelier")).to_have_count(1)''')
+replace('page.screenshot(path=str(SCREENS/f"{engine}-{width}-studio.png"),full_page=True)','''f.locator("body").evaluate("e=>e.ownerDocument.defaultView.scrollTo(0,0)")
+                page.evaluate("window.scrollTo(0,0)")
+                page.screenshot(path=str(SCREENS/f"{engine}-{width}-studio.png"),full_page=True)''')
+replace('expect(d.locator("body")).to_have_attribute("data-union-executive","006")','''expect(d.locator("body")).to_have_attribute("data-union-executive","006")
+                    assert "Georgia" in d.locator("#total").evaluate("e=>getComputedStyle(e).fontFamily")''')
+replace('expect(page.locator("#release-queue-fold")).to_have_count(0)','''expect(page.locator("#release-queue-fold")).to_have_count(0)
+                expect(page.locator("#command-filter")).to_be_hidden()
+                expect(page.locator("#command-summary")).to_be_hidden()''')
+exec(compile(source,str(ROOT/"release/visual/browser.py"),"exec"),{"__file__":__file__,"__name__":"__main__"})
