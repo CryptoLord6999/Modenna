@@ -1,0 +1,13 @@
+/* Keep the working preview first on narrow screens; no card iframe content changes. */
+body[data-union-atelier="004"] .previewhead{font-size:12px}
+body[data-union-atelier="004"] #union-context{gap:4px 8px}
+body[data-union-atelier="004"] .unity-tools button,body[data-union-atelier="004"] #union-tools button{border-radius:8px}
+body[data-union-atelier="004"] .u-help{font-size:11px;line-height:1.4}
+@media(max-width:850px){
+ body[data-union-atelier="004"] header{padding:8px 12px}
+ body[data-union-atelier="004"] main{padding:8px;gap:12px}
+ body[data-union-atelier="004"] .preview{padding:8px}
+ body[data-union-atelier="004"] #union-tools{flex-wrap:nowrap;overflow-x:auto;gap:4px;margin:4px 0 8px;overscroll-behavior-x:contain}
+ body[data-union-atelier="004"] #union-tools button{flex:0 0 auto;padding:6px 9px}
+ body[data-union-atelier="004"] .preview iframe{max-width:100%;height:clamp(460px,68dvh,720px)}
+}
