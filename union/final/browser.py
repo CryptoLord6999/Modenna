@@ -98,10 +98,37 @@ try:
                 replacement=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">2I5B",40,60,8,2,0,0,0))+chunk(b"IDAT",zlib.compress((b"\x00"+b"\x95\x82\xa4"*40)*60))+chunk(b"IEND",b"")
                 f.locator("#union-photo").click()
                 expect(f.locator("#portrait")).to_be_focused()
-                f.locator("#portrait").set_input_files({"name":"replacement.png","mimeType":"image/png","buffer":replacement})
-                expect(f.locator("#atelier-photo-detail")).to_have_text("40 × 60 px",timeout=20000)
-                uploaded=f.locator("#atelier-portrait").get_attribute("src")
-                expect(f.frame_locator("#preview").locator(".portrait")).to_have_attribute("src",uploaded)
+                # Record real browser events and state on failure; no forced event dispatch.
+                f.locator("#portrait").evaluate("""e=>{
+                    window.__unionPhotoTrace=[];
+                    for(const type of ['input','change'])e.addEventListener(type,()=>{
+                        window.__unionPhotoTrace.push({type,files:[...e.files].map(f=>({name:f.name,size:f.size,type:f.type})),busy});
+                    },{capture:true});
+                }""")
+                # Use a physical temporary file for the second selection, avoiding
+                # Playwright's buffer transport while preserving native input events.
+                import tempfile
+                with tempfile.TemporaryDirectory() as tmp:
+                    photo_path=Path(tmp)/"replacement.png"
+                    photo_path.write_bytes(replacement)
+                    f.locator("#portrait").set_input_files(str(photo_path))
+                    try:
+                        assert f.locator("#portrait").evaluate("e=>e.files.length===1 && e.files[0].name==='replacement.png'")
+                        expect(f.locator("#atelier-photo-detail")).to_have_text("40 × 60 px",timeout=20000)
+                        uploaded=f.locator("#atelier-portrait").get_attribute("src")
+                        expect(f.frame_locator("#preview").locator(".portrait")).to_have_attribute("src",uploaded)
+                        assert f.locator("#atelier-portrait").evaluate("e=>e.naturalWidth===40 && e.naturalHeight===60")
+                    except Exception:
+                        print("PHOTO DIAGNOSTICS",f.locator("#portrait").evaluate("""e=>({
+                          events:window.__unionPhotoTrace, files:[...e.files].map(f=>({name:f.name,size:f.size,type:f.type})),
+                          busy, selected, status:document.getElementById('status').textContent,
+                          history:document.getElementById('u-save').textContent,
+                          thumbnail:[document.getElementById('atelier-portrait').naturalWidth,document.getElementById('atelier-portrait').naturalHeight],
+                          matching:document.getElementById('atelier-portrait').src===portrait,
+                          portraitLength:portrait.length, inputConnected:e.isConnected, handler:typeof e.onchange
+                        })"""),flush=True)
+                        page.screenshot(path=str(SCREENS/f"{engine}-{width}-photo-failure.png"),full_page=True)
+                        raise
                 assert f.locator("body").evaluate("e=>e.ownerDocument.documentElement.scrollWidth <= e.ownerDocument.defaultView.innerWidth+1")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                 page.screenshot(path=str(SCREENS/f"{engine}-{width}-studio.png"),full_page=True)
