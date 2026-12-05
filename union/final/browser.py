@@ -78,11 +78,30 @@ try:
                 expect(page.locator("#union-release-next")).to_contain_text("Публичная версия защищена")
                 expect(f.locator("body")).to_have_attribute("data-union-atelier","004")
                 assert g.request.get(ORIGIN+"/studio?order="+rid).status==403
-                for key in ("contact","original","poster","winter","light","one"):
-                    f.locator(f"[data-id={key}]").click()
-                    expect(f.frame_locator("#preview").locator("#name")).to_have_text(name)
+                # The established Atelier flow uploads the portrait before format traversal.
+                # Require the thumbnail, actual canvas and persisted revision to agree.
+                f.locator("#union-photo").click()
+                expect(f.locator("#portrait")).to_be_focused()
                 f.locator("#portrait").set_input_files({"name":"portrait.png","mimeType":"image/png","buffer":picture})
-                expect(f.locator("#atelier-photo-detail")).to_have_text("48 × 64 px")
+                expect(f.locator("#atelier-photo-detail")).to_have_text("48 × 64 px",timeout=20000)
+                uploaded=f.locator("#atelier-portrait").get_attribute("src")
+                assert uploaded.startswith("data:image/jpeg;base64,")
+                for index,key in enumerate(("contact","original","poster","winter","light","one"),1):
+                    f.locator(f"[data-id={key}]").click()
+                    expect(f.locator("#union-format-index")).to_have_text(f"{index:02d} / 06")
+                    expect(f.locator(f"[data-id={key}]")).to_have_attribute("aria-pressed","true")
+                    expect(f.frame_locator("#preview").locator("#name")).to_have_text(name)
+                    expect(f.frame_locator("#preview").locator(".portrait")).to_have_attribute("src",uploaded)
+                    expect(f.locator("#atelier-photo-detail")).to_have_text("48 × 64 px")
+                # Also replace the portrait after traversing the formats; use a different
+                # valid image and verify the actual changed data, not just status text.
+                replacement=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">2I5B",40,60,8,2,0,0,0))+chunk(b"IDAT",zlib.compress((b"\x00"+b"\x95\x82\xa4"*40)*60))+chunk(b"IEND",b"")
+                f.locator("#union-photo").click()
+                expect(f.locator("#portrait")).to_be_focused()
+                f.locator("#portrait").set_input_files({"name":"replacement.png","mimeType":"image/png","buffer":replacement})
+                expect(f.locator("#atelier-photo-detail")).to_have_text("40 × 60 px",timeout=20000)
+                uploaded=f.locator("#atelier-portrait").get_attribute("src")
+                expect(f.frame_locator("#preview").locator(".portrait")).to_have_attribute("src",uploaded)
                 assert f.locator("body").evaluate("e=>e.ownerDocument.documentElement.scrollWidth <= e.ownerDocument.defaultView.innerWidth+1")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                 page.screenshot(path=str(SCREENS/f"{engine}-{width}-studio.png"),full_page=True)
@@ -91,6 +110,7 @@ try:
                 expect(page.locator("#status")).to_have_text("Макет сохранён на сервере",timeout=20000)
                 expect(page.locator("#live-version")).to_have_text("Версия 1")
                 first=page.request.get(api+"/revisions/1").json()["design"]
+                assert first["portrait"]==uploaded,"Persisted portrait differs from the canvas"
                 expect(page.get_by_role("button",name="На согласование")).to_be_disabled()
                 for count,key in enumerate(("profile","contacts","media","mobile"),1):
                     page.locator(f'#qc [data-check="{key}"]').check()
