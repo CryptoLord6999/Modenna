@@ -25,5 +25,14 @@
  observer.observe(catalog,{attributes:true,attributeFilter:['hidden']});
  observer.observe(get('atelier-objects-nav'),{attributes:true,attributeFilter:['disabled']});
  observer.observe(get('portrait'),{attributes:true,attributeFilter:['disabled']});
+ // Synchronize the thumbnail from the authoritative portrait on every completed refresh.
+ // Uploads can finish without a distinct observed status mutation.
+ const previousRefresh=refresh;
+ refresh=function(...args){
+  const result=previousRefresh.apply(this,args);
+  const thumb=get('atelier-portrait');
+  if(thumb.getAttribute('src')!==portrait)thumb.src=portrait;
+  return result;
+ };
  sync();
 })();
