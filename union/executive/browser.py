@@ -94,7 +94,7 @@ try:
                     g.reload();g.locator(f'#queue button[data-id="{rid}"]').click()
                     expect(g.locator("#client-plan")).to_contain_text(label)
                     expect(g.locator("#client-plan")).to_contain_text("290")
-                d.route("**/api/director/dashboard?*",lambda route:route.fulfill(status=503,content_type="application/json",body=\'{"error":"Test unavailable"}\'))
+                d.route("**/api/director/dashboard?*",lambda route:route.fulfill(status=503,content_type="application/json",body='{"error":"Test unavailable"}'))
                 d.locator("#period button").click()
                 expect(d.locator("#union-snapshot-status")).to_have_text("Срез недоступен")
                 expect(d.locator("#union-production")).to_have_text("—")
