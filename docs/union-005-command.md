@@ -1,0 +1,10 @@
+# Union Command 005
+Accepted base checkpoint/union-atelier-004: dacc1a2d7935ce756880f929314a22fbfe8c8e25; CI 47458398724 10/10 success.
+## Dinar — production workspace
+Operator-only Obsidian/Sage treatment aligned with Atelier; real production queue, existing stage filters, search and selected order. A compact next-step panel reflects the selected order's existing status. Contextual shortcuts scroll and focus the original queue, actions, canvas, quality checks or history without invoking business mutations. Quick link to /union. No second queue, state store, duplicated counts or invented production data. Existing actions remain visible and unchanged; this iteration does not introduce new assignment or scheduling features.
+## Alexander — scope
+Two optional presentation hooks in signature/command/render.mjs and cloud-010/guest.mjs; default desk output and existing assets remain unchanged when disabled. Separate start.mjs opts in with five Union flags plus existing isolated synthetic pilot safeguards. New assets use existing CSP and exact local routes. The panel is hidden and cleared for non-operator roles/logout. UI is not an authorization boundary; server checks, scoped queue, version conflicts, save bridge, review, consent, publication and finance remain unchanged. No new tables, write endpoints, dependencies, fees or changes to original card scripts.
+## Acceptance
+Exact scope guard; adapter tests verify old assets, script ordering, CSP, fail-closed anchors and opt-in behavior. Real Chromium and WebKit operator scenario at 320/390/768/1440: passwordless order, unassigned redaction, stage filters, contextual focus, actual Union Atelier edit, quality checks and client approval, logout cleanup. 24 planned screenshots. All inherited CI jobs retained. Manual visual review, physical iPhone and commercial approval not performed. No Render deployment.
+## Next
+Union Executive 006 after complete CI and checkpoint; improve actual owner dashboard without fake metrics or changing the financial model.
