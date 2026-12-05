@@ -1,0 +1,16 @@
+/* Union 005: scoped operator workspace, not a second order engine. */
+body[data-mdn-surface="command"][data-union-command="005"]{--mdn-bg:#181e1c;--mdn-panel:#232c28;--mdn-ink:#eef0e7;--mdn-muted:#b1beb4;--mdn-line:#49574f;--mdn-accent:#a8c2ad;--mdn-on-accent:#15261c;--mdn-focus:#bdd8c1;background:var(--mdn-bg);color:var(--mdn-ink)}
+body[data-union-command="005"] header{padding:10px clamp(14px,3vw,36px);gap:10px}
+body[data-union-command="005"] #union-home{min-height:44px;display:inline-flex;align-items:center;color:var(--mdn-accent);font-size:13px;font-weight:600}
+body[data-union-command="005"] #union-queue-label,.union-overline{font-size:10px;letter-spacing:.13em;color:var(--mdn-muted);margin:0 0 6px}
+body[data-union-command="005"] #workspace{grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:clamp(16px,3vw,38px)}
+body[data-union-command="005"] #workspace>aside{min-width:0}
+body[data-union-command="005"] #queue{max-height:420px;overflow:auto;overscroll-behavior:contain}
+body[data-union-command="005"] #title{font:400 clamp(27px,4vw,43px)/1.07 Georgia,serif;letter-spacing:-.04em}
+body[data-union-command="005"] #union-order-context{border-block:1px solid var(--mdn-line);padding:12px 0;margin:12px 0}
+body[data-union-command="005"] #union-next{font-size:14px;line-height:1.45;margin:4px 0 10px;overflow-wrap:anywhere}
+body[data-union-command="005"] #union-order-tools{display:flex;flex-wrap:wrap;gap:6px}
+body[data-union-command="005"] #union-order-tools button{font-size:12px;padding:7px 10px;min-height:44px}
+body[data-union-command="005"] #canvas{border-radius:12px;scroll-margin-top:12px}
+body[data-union-command="005"] :is(#actions,#qc,#history):focus{outline:2px solid var(--mdn-focus);outline-offset:3px}
+@media(max-width:760px){body[data-union-command="005"] main{padding:12px}body[data-union-command="005"] #workspace{grid-template-columns:minmax(0,1fr);gap:12px}body[data-union-command="005"] #queue{max-height:144px}body[data-union-command="005"] #union-order-tools{gap:4px}body[data-union-command="005"] #union-order-tools button{font-size:11px;padding:6px 8px}body[data-union-command="005"] #union-order-context{padding:10px 0;margin:8px 0}}
