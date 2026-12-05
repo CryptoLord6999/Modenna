@@ -250,3 +250,54 @@ body[data-union-client="003"] .sales-details .smart-path a {min-height:44px}
  body[data-union-client="003"] .sales-details {grid-template-columns:1fr;gap:32px;padding:31px 0}
  body[data-union-client="003"] .sales-details .collection {order:0}
 }
+
+/* Signature typography: the headline reads as a single thought, not a stack of badges. */
+body[data-union-client="003"] .hero {
+ background:radial-gradient(ellipse at 75% 30%,#e0eaf350,transparent 58%);
+}
+body[data-union-client="003"] .signature-type {
+ display:block;color:#3f586a;font:600 12px/1.35 var(--mdn-sans);
+ letter-spacing:.075em;text-transform:uppercase;margin:0 0 24px;
+}
+body[data-union-client="003"] .hero h1 {
+ font:500 clamp(43px,4.7vw,72px)/1.01 var(--mdn-sans);letter-spacing:-.065em;
+ margin:0 0 22px;
+}
+body[data-union-client="003"] .hero h1 span,
+body[data-union-client="003"] .hero h1 em {display:block}
+body[data-union-client="003"] .hero h1 em {
+ font:italic 400 1.075em/1.06 Georgia,'Times New Roman',serif;color:#274d66;
+ letter-spacing:-.059em;
+}
+body[data-union-client="003"] .intro > .lead {
+ max-width:32ch;margin-bottom:26px;font-size:17px;color:#425568;line-height:1.55;
+}
+body[data-union-client="003"] .intro #union-personalize {
+ display:inline-flex;align-items:center;width:max-content;max-width:100%;
+ padding:12px 22px;background:#1a3043;color:#fff;text-decoration:none;
+ border-radius:14px;box-shadow:0 6px 16px #20384926;
+}
+body[data-union-client="003"] .intro #union-personalize:hover {background:#294860}
+body[data-union-client="003"] .intro > .sales-note {
+ display:block;margin:10px 0 0;font-size:13px;color:#526373;
+}
+body[data-union-client="003"] .union-format-nav {
+ grid-template-rows:44px;max-width:300px;padding:3px 8px;margin-top:12px;
+}
+body[data-union-client="003"] .union-format-nav button,
+body[data-union-client="003"] #union-position {grid-row:1}
+body[data-union-client="003"] .mobile-picker,
+body[data-union-client="003"] .stage-foot {max-width:300px}
+@media(min-width:761px) {
+ body[data-union-client="003"] .hero .intro {padding-top:clamp(54px,9vh,105px)}
+}
+@media(max-width:760px) {
+ body[data-union-client="003"] .hero .signature-type {order:0;margin:0 0 14px;font-size:10px}
+ body[data-union-client="003"] .hero h1 {order:1;font-size:clamp(36px,10.3vw,49px);margin-bottom:13px}
+ body[data-union-client="003"] .intro > .lead {order:2;font-size:15px;line-height:1.45;margin:0 0 13px}
+ body[data-union-client="003"] .intro #union-personalize {order:3;align-self:start;padding:9px 16px;min-height:44px}
+ body[data-union-client="003"] .intro > .sales-note {order:4;align-self:start;margin:7px 0 16px;font-size:12px}
+ body[data-union-client="003"] .stage {order:5}
+ body[data-union-client="003"] .editor {order:6}
+ body[data-union-client="003"] .phone iframe {height:clamp(348px,46svh,410px)}
+}
