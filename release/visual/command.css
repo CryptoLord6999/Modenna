@@ -1,0 +1,19 @@
+/* A quieter shared desk hierarchy; only presentation. */
+body[data-signature-release="001"] #command-context{font-size:11px;letter-spacing:.06em}
+body[data-signature-release="001"] #command-filter button{border:1px solid var(--mdn-line);border-radius:8px}
+body[data-signature-release="001"] #command-filter button[aria-pressed=true]{border-color:var(--mdn-accent)}
+body[data-signature-release="001"] #actions button{border-radius:8px}
+body[data-mdn-surface="client"] #title{font:500 clamp(25px,3vw,38px)/1.12 Georgia,serif;letter-spacing:-.04em}
+body[data-mdn-surface="client"] #stage{font-size:12px;color:var(--mdn-muted);overflow-wrap:anywhere}
+body[data-mdn-surface="client"] #workspace aside,body[data-mdn-surface="client"] #workspace article{border-radius:12px}
+body[data-mdn-surface="client"] #actions .perfection-distribution{border-radius:10px}
+body[data-mdn-surface="client"] #client-service h3{font:500 22px/1.15 Georgia,serif}
+@media(max-width:760px){
+ body[data-signature-release="001"] header #identity{order:4;flex-basis:100%}
+ body[data-signature-release="001"] header #logout{font-size:12px;padding:8px 10px}
+ body[data-signature-release="001"] #command-filter{margin:6px 0}
+ body[data-signature-release="001"] #command-summary{font-size:11px}
+ body[data-signature-release="001"] #command-context{margin-bottom:2px}
+ body[data-mdn-surface="client"] #client-overview{margin:6px 0}
+ body[data-mdn-surface="client"] #stage,body[data-mdn-surface="client"] #brief{margin:6px 0}
+}
