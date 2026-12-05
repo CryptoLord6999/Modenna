@@ -1,0 +1,11 @@
+/* Same release controls, refined workspace; no public card styling. */
+#live-panel:has(#union-release-context){background:var(--mdn-panel,#fffdf8);border-radius:12px}
+#union-release-context{border-block:1px solid var(--mdn-line,#cbd2c8);padding:10px 0;margin:0 0 12px}
+#union-release-context .union-release-label{font-size:10px;letter-spacing:.13em;color:var(--mdn-muted,#58665d);margin:0 0 5px}
+#union-release-next{margin:0;color:var(--mdn-ink,#25312b);line-height:1.5}
+#actions .perfection-distribution:has(.union-share-link){border-radius:12px;background:var(--mdn-panel,#fffdf8)}
+#actions .union-share-link{grid-column:1/-1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;border-top:1px solid var(--mdn-line,#cbd2c8);padding-top:10px}
+#actions .union-share-link label{grid-column:1/-1;font-size:12px;color:var(--mdn-muted,#58665d)}
+#actions #union-public-url{min-width:0;width:100%;margin:0;font-size:13px;background:var(--mdn-bg,#f4f3ef);color:var(--mdn-ink,#25312b)}
+#actions #union-select-link{font-size:12px;min-height:44px}
+@media(max-width:480px){#actions .union-share-link{grid-template-columns:minmax(0,1fr)}#actions #union-select-link{width:100%}}
