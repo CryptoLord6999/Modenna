@@ -15,7 +15,7 @@ export function applyCommand(html){
  html=once(html,'<article><h2','<article><p id="command-context" hidden></p><h2');
  return once(html,'<ol id="history">','<h3 id="command-history-label" hidden>История заказа</h3><ol id="history">');
 }
-export async function commandRoutes({commercial=false,unionCommand}={}){
+export async function commandRoutes({commercial=false,unionCommand,unionLive}={}){
  const [html,tokens,css,js]=await Promise.all([read('../../cloud-008/desk.html'),read('../design/tokens.css'),read('./command.css'),read('./command.js')]);
  const live=await liveAssets();
  const executive=await executiveAssets();
@@ -34,6 +34,13 @@ export async function commandRoutes({commercial=false,unionCommand}={}){
   routes.set('/desk',[unionCommand.decorate(page),type]);
   routes.set('/union-command.css',[unionCommand.css,'text/css; charset=utf-8']);
   routes.set('/union-command.js',[unionCommand.js,'text/javascript; charset=utf-8']);
+ }
+ if(unionLive!==undefined){
+  if(typeof unionLive?.decorate!=='function'||typeof unionLive.css!=='string'||typeof unionLive.js!=='string')throw Error('Invalid Union Live adapter');
+  const [page,type]=routes.get('/desk');
+  routes.set('/desk',[unionLive.decorate(page),type]);
+  routes.set('/union-live.css',[unionLive.css,'text/css; charset=utf-8']);
+  routes.set('/union-live.js',[unionLive.js,'text/javascript; charset=utf-8']);
  }
  return (req,res,path)=>{
   if(req.method!=='GET'||!routes.has(path))return false;
